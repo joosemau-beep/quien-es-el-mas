@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Quién es el más…? · tele</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d3428">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='13' y='2' width='6' height='5' rx='1.5' fill='%23e0b04f'/%3E%3Ccircle cx='16' cy='19' r='12' fill='%23b8212f'/%3E%3Cellipse cx='11.5' cy='14.5' rx='3' ry='2' fill='%23fff' opacity='.45'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500..800,0..100;1,9..144,500..800,0..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css">
+<style>
+/* VOICE: concurso en la sala de la posada, visto de lejos en una tele; grande, claro, con suspenso.
+   IDEA: cada voto es una esfera; al cerrar, las esferas caen y se apilan bajo cada nombre como un arbolito; el que gana se lleva la estrella.
+   PICTURE: la pregunta enorme a la izquierda y el QR colgado como etiqueta de regalo a la derecha; abajo se van prendiendo esferitas con cada voto.
+   LAYOUT: todo en vw/vh para tele y laptop; pie mínimo para quien organiza. */
+.centro{max-width:1100px;margin:0 auto;padding:clamp(20px,5vh,56px) 24px 48px;text-align:center}
+.centro h1{font-size:clamp(42px,7vw,76px)}
+.lead{font-size:19px;color:#dfe6e1;margin:14px auto 0;max-width:36em}
+.acciones{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+/* preparar */
+.dos{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px;margin:34px 0 0;text-align:left}
+.tarjeta{display:flex;flex-direction:column;background:var(--papel);color:var(--tinta);border-radius:18px;padding:18px 20px 16px;box-shadow:0 14px 24px rgb(0 0 0/.3);border-top:8px solid var(--c)}
+.tarjeta .tt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-family:Fraunces,Georgia,serif;font-weight:750;font-size:24px}
+.tarjeta .tt em{font-family:Figtree,sans-serif;font-style:normal;font-weight:600;font-size:14px;color:var(--suave)}
+.tarjeta textarea{flex:1;width:100%;min-height:330px;margin-top:10px;resize:vertical;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--tinta);background:repeating-linear-gradient(#0000 0 calc(1.6em - 1px),var(--raya) calc(1.6em - 1px) 1.6em) 0 8px/100% 1.6em local,#fffdf8;border:0;border-radius:8px;padding:8px 10px;box-shadow:inset 0 0 0 1.5px var(--raya)}
+.tarjeta textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--c)}
+.tarjeta .mini{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px}
+.mini button{background:none;border:0;padding:4px 0;color:var(--arandano);font-weight:700;font-size:14px}
+.mini button:hover{text-decoration:underline}
+.error{min-height:1.5em;margin:16px 0 0;color:#ffb3b8;font-weight:600}
+.llave{font-size:14px;color:#9fb0a7;margin-top:18px}
+/* votar */
+#votar,#ver{height:calc(100dvh - 46px);display:grid;padding:1.5vh 4vw 1.2vh}
+#votar{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;column-gap:4vw}
+.izq{align-self:center;display:grid;gap:3.4vh}
+.izq .antes,#ver .antes{font-size:min(2.4vw,4vh);margin:0}
+#vCat{font-size:var(--tam);line-height:1.08;overflow-wrap:anywhere}
+.cuenta{display:flex;align-items:baseline;gap:.4em;font-weight:600;font-size:min(2.4vw,4vh);color:#dfe6e1}
+.cuenta b{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;font-size:min(7vw,11vh);line-height:.9;color:var(--oro);font-variant-numeric:tabular-nums}
+.bolitas{display:flex;flex-wrap:wrap;gap:1.4vh .9vw;--b:min(2.2vw,3.6vh);min-height:calc(var(--b)*1.2)}
+.bolitas .bola{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}}
+.etiqueta{align-self:center;position:relative;width:min(30vw,58vh);margin-top:4vh;background:var(--papel);color:var(--tinta);border-radius:20px;padding:5.5vh 2vw 2.6vh;text-align:center;transform:rotate(2.5deg);box-shadow:0 24px 40px rgb(0 0 0/.4)}
+.etiqueta::before{content:'';position:absolute;top:1.8vh;left:50%;width:2.2vh;height:2.2vh;margin-left:-1.1vh;border-radius:50%;background:var(--pino2);box-shadow:inset 0 2px 3px rgb(0 0 0/.5)}
+.etiqueta::after{content:'';position:absolute;bottom:calc(100% - 2.9vh);left:50%;width:3px;height:9vh;margin-left:-1.5px;background:linear-gradient(#e0b04f00,var(--oro));transform:rotate(-2.5deg);transform-origin:bottom}
+.etiqueta img{display:block;width:100%;aspect-ratio:1}
+.etiqueta p{margin:1.4vh 0 0;font-family:Fraunces,Georgia,serif;font-weight:750;font-size:min(2.8vw,4.6vh);line-height:1.1;color:var(--arandano)}
+.etiqueta small{display:block;margin-top:.6vh;font-size:min(1.25vw,2.1vh);font-weight:600;color:var(--suave);overflow-wrap:anywhere}
+.pie{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding-top:1vh}
+.pie .der{margin-left:auto}
+.red{font-size:14px;font-weight:600;color:#ffcf7a}
+.pie .boton{font-size:min(2vw,3.2vh);min-height:max(56px,7.5vh)}
+.listo{animation:late 1.6s ease-in-out infinite}
+@keyframes late{50%{box-shadow:0 0 0 6px #e0b04f66,0 10px 20px rgb(0 0 0/.3)}}
+/* resultado */
+#ver{grid-template-rows:auto minmax(0,1fr) auto}
+#ver header{text-align:center;display:grid;gap:.6vh}
+#rCat{font-size:min(3.6vw,6vh);overflow-wrap:anywhere}
+.columnas{display:flex;justify-content:center;align-items:stretch;gap:2.4vw;padding-top:2vh;min-height:0}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:var(--w)}
+.col .num{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;font-size:min(3.4vw,5.6vh);line-height:1.2;margin-bottom:calc(var(--b)*.22);color:var(--c);font-variant-numeric:tabular-nums}
+.pila{display:flex;flex-direction:column-reverse;align-items:center;gap:calc(var(--b)*.24)}
+.pila .bola{animation:cae .5s cubic-bezier(.3,1.35,.55,1) both}
+@keyframes cae{from{transform:translateY(-36vh);opacity:0}30%{opacity:1}}
+.col .nom{width:100%;margin-top:1.2vh;padding-top:.8vh;border-top:4px solid var(--c);text-align:center;font-weight:700;font-size:var(--fn,min(2.3vw,3.8vh));line-height:1.12;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.largos .nom{min-height:calc(2.24em + .8vh + 4px)}
+.col .tope{width:calc(var(--b)*1.5);height:calc(var(--b)*1.5);margin-bottom:.4vh;color:var(--oro);filter:drop-shadow(0 0 14px #e0b04f);animation:brilla .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes brilla{from{transform:scale(0) rotate(-90deg)}}
+.col.ganador .nom{color:var(--oro)}
+.col.ganador .bola{box-shadow:0 0 calc(var(--b)*.5) color-mix(in oklab,var(--c),#0000 40%)}
+.nadie{align-self:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:min(3vw,5vh);color:#cfd8d2}
+.gana{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;font-size:min(4.2vw,7vh);line-height:1.05;color:var(--oro);animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.gana small{display:block;font-family:Figtree,sans-serif;font-weight:600;font-size:min(1.7vw,2.8vh);color:#dfe6e1;margin-top:.4vh}
+/* final */
+.etiquetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:34px;text-align:left}
+.etiquetas div{background:var(--papel);color:var(--tinta);border-radius:14px;padding:14px 18px 16px;box-shadow:0 12px 20px rgb(0 0 0/.28);border-top:6px solid var(--c,var(--oro))}
+.etiquetas p{margin:0;font-size:15px;color:var(--suave);font-weight:600;line-height:1.3}
+.etiquetas b{display:block;margin-top:6px;font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;font-size:26px;line-height:1.1;color:var(--arandano)}
+.etiquetas .salto b{color:var(--suave);font-weight:600;font-style:italic;font-size:20px}
+.aviso{position:fixed;z-index:30;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--papel);color:var(--tinta);font-weight:600;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 16px 30px rgb(0 0 0/.45)}
+.aviso button{border:0;border-radius:10px;background:var(--arandano);color:#fff;font-weight:700;padding:8px 14px}
+@media(max-width:800px){.dos{grid-template-columns:1fr}.tarjeta textarea{min-height:200px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="estrella" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.6l3.05 6.6 7.25.86-5.36 4.97 1.42 7.15L12 17.62 5.64 21.18l1.42-7.15L1.7 9.06l7.25-.86z"/></symbol>
+</svg>
+<div class="luces" aria-hidden="true"></div>
+
+<section class="pant" id="aviso"><div class="centro">
+  <p class="antes">¿Quién es el más…?</p>
+  <h1 id="avisoT">Prendiendo las luces…</h1>
+  <p class="lead" id="avisoP">Revisando la llave.</p>
+  <div class="acciones"><button class="boton" id="reintentar" hidden>Intentar otra vez</button></div>
+</div></section>
+
+<section class="pant" id="prep" hidden><div class="centro">
+  <p class="antes">Juego de votos de la posada</p>
+  <h1>¿Quién es el más…?</h1>
+  <p class="lead">Pon quiénes juegan y las preguntas. Todos votan desde su celular con el QR; los votos son secretos y aquí solo salen los totales.</p>
+  <div class="dos">
+    <label class="tarjeta" style="--c:var(--arandano)"><span class="tt">Quiénes juegan <em id="cuantosN"></em></span>
+      <textarea id="tNombres" spellcheck="false" placeholder="Un nombre por renglón&#10;Ana&#10;Beto&#10;Caro"></textarea></label>
+    <div class="tarjeta" style="--c:var(--oro)"><label class="tt" for="tCats">Las preguntas <em id="cuantasC"></em></label>
+      <textarea id="tCats" spellcheck="false" placeholder="Una pregunta por renglón"></textarea>
+      <span class="mini"><button id="revolver" type="button">Revolver el orden</button><button id="ejemplo" type="button">Poner las de ejemplo</button></span></div>
+  </div>
+  <p class="error" id="prepError" role="alert"></p>
+  <div class="acciones">
+    <button class="boton" id="empezar">Empezar</button>
+    <button class="boton" id="seguir" hidden></button>
+    <button class="boton suave" id="nueva" hidden>Empezar de nuevo</button>
+  </div>
+  <p class="llave" id="llaveOk"></p>
+</div></section>
+
+<section class="pant" id="votar" hidden>
+  <div class="izq">
+    <p class="antes" id="vNum"></p>
+    <h1 id="vCat"></h1>
+    <div><div class="cuenta"><b id="vVotos">0</b><span id="vVotosT">votos</span></div></div>
+    <div class="bolitas" id="vBolas" aria-hidden="true"></div>
+  </div>
+  <aside class="etiqueta"><img src="qr.svg" alt="QR para votar desde el celular"><p>Escanea y vota</p><small>joosemau-beep.github.io/quien-es-el-mas</small></aside>
+  <footer class="pie">
+    <button class="liga" data-pc>Pantalla completa</button>
+    <button class="liga" data-ajustes>Nombres y preguntas</button>
+    <button class="liga" id="saltar">Saltar esta</button>
+    <span class="red" id="vRed" role="status"></span>
+    <button class="boton der" id="cerrar">Cerrar votación</button>
+  </footer>
+</section>
+
+<section class="pant" id="ver" hidden>
+  <header><p class="antes" id="rNum"></p><h2 id="rCat"></h2></header>
+  <div class="columnas" id="cols"></div>
+  <footer class="pie">
+    <div class="gana" id="gana" role="status"></div>
+    <button class="liga der" data-ajustes>Nombres y preguntas</button>
+    <button class="boton" id="siguiente" hidden>Siguiente pregunta</button>
+  </footer>
+</section>
+
+<section class="pant" id="fin" hidden><div class="centro">
+  <p class="antes">Se acabaron las preguntas</p>
+  <h1>Los más de la noche</h1>
+  <p class="lead" id="estrellaNoche"></p>
+  <div class="etiquetas" id="resumen"></div>
+  <div class="acciones"><button class="boton" id="otra">Jugar otra vez</button></div>
+</div></section>
+
+<div class="aviso" id="falla" role="alert" hidden><span id="fallaT"></span><button id="fallaB">Reintentar</button></div>
+
+<script>
+{
+  const NUBE = 'https://zyuwghznifofdkaiozfb.supabase.co/rest/v1/rpc/';
+  const LLAVE = 'sb_publishable_b48BypnxEtWiDy6_AoQ0cg_8uGHNd2H'; // pública; abrir y cerrar piden además la llave del anfitrión
+  const COLORES = ['#ef5560', '#efbf4f', '#45b37e', '#f3efe4', '#ef8a3c', '#7cc8de', '#c58ae0', '#f590b5', '#a5d36c', '#e9b98a'];
+  const EJEMPLO = [
+    '¿Quién es el más impuntual?',
+    '¿Quién es el más dramático?',
+    '¿Quién es el más fiestero?',
+    '¿Quién es el más competitivo?',
+    '¿Quién es el más distraído?',
+    '¿Quién es el más romántico?',
+    '¿Quién es el más probable que se quede dormido en la cena de Navidad?',
+    '¿Quién es el más probable que regale algo comprado de última hora?',
+    '¿Quién es el más probable que se acabe los tamales?',
+    '¿Quién es el más probable que llore con una película navideña?',
+    '¿Quién es el que más tarda en contestar los mensajes?',
+    '¿Quién es el que dice «ya me voy» y se queda dos horas más?',
+    '¿Quién es el mejor para dar consejos?',
+    '¿Quién es el que más fotos se toma?',
+    '¿Quién sobreviviría menos en una película de terror?',
+    '¿Quién es el más probable que se haga famoso?',
+  ];
+  const DEMO_NOMBRES = ['Ana', 'Beto', 'Caro', 'Dani', 'Emi', 'Fer', 'Gaby', 'Hugo', 'Iván', 'Juli'];
+  const SONDEO = 1500;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const revolver = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const lista = a => new Intl.ListFormat('es', { type: 'conjunction' }).format(a);
+  const votosT = n => n === 1 ? 'voto' : 'votos';
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const DEMO = location.hash === '#demo' || hash.has('demo');
+  const CLAVE = hash.get('k');
+  const MODO = DEMO ? 'demo' : 'real';
+  const guarda = k => ({
+    get: () => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set: v => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+    del: () => { try { localStorage.removeItem(k); } catch {} },
+  });
+  const lsP = guarda('quien.tele.' + MODO), lsPrep = guarda('quien.prep.' + MODO);
+
+  let P = null;        // la partida: {nombres, cats, i, ronda, fase:'votar'|'ver'|'fin', hist:[{cat, res|null}]}
+  let sondeo = null, fallas = 0, contadas = 0, turno = 0; // turno sube al ir a preparar: una respuesta vieja de la nube ya no cambia la pantalla
+
+  const pantalla = id => {
+    for (const s of ['aviso', 'prep', 'votar', 'ver', 'fin']) $(s).hidden = s !== id;
+    if (id !== 'votar') parar();
+  };
+  const aviso = (t, p, reintento) => { $('avisoT').textContent = t; $('avisoP').textContent = p; $('reintentar').hidden = !reintento; pantalla('aviso'); };
+  const guardar = () => lsP.set(P);
+  const color = nombre => COLORES[Math.max(0, P.nombres.indexOf(nombre)) % COLORES.length];
+
+  // ---------- la nube (o la de mentiras en #demo) ----------
+  // tope de 10 s por pedido (Safari viejo no trae AbortSignal.timeout)
+  const limite = ms => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+  async function rpc(fn, body = {}) {
+    if (DEMO) return falsa(fn, body);
+    const r = await fetch(NUBE + fn, { method: 'POST', headers: { apikey: LLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: limite(10000) });
+    const t = await r.text(); let d = null;
+    try { d = t ? JSON.parse(t) : null; } catch {}
+    if (!r.ok) { const e = new Error((d && d.message) || 'red'); e.status = r.status; throw e; }
+    return d;
+  }
+  const falsa = (() => {
+    let s = { ronda: null }, meta = 0, reloj = null;
+    const repartir = (nombres, n) => {
+      const peso = nombres.map(() => Math.random() ** 2.2), tot = peso.reduce((a, b) => a + b, 0), res = {};
+      for (let v = 0; v < n; v++) { let x = Math.random() * tot, k = 0; while ((x -= peso[k]) > 0 && k < nombres.length - 1) k++; res[nombres[k]] = (res[nombres[k]] || 0) + 1; }
+      return res;
+    };
+    return async (fn, b) => {
+      await new Promise(r => setTimeout(r, 150));
+      if (fn === 'quien_llave') return true;
+      if (fn === 'quien_abrir') {
+        clearInterval(reloj);
+        s = { ronda: 'demo-' + Date.now(), num: b.p_num, total: b.p_total, categoria: b.p_categoria, nombres: b.p_nombres, abierta: true, votos: 0, resultado: null };
+        meta = Math.max(2, b.p_nombres.length - Math.floor(Math.random() * 3));
+        reloj = setInterval(() => { if (s.votos < meta && Math.random() < .55) s.votos++; }, 650);
+        return s.ronda;
+      }
+      if (fn === 'quien_cerrar') { clearInterval(reloj); if (s.ronda === b.p_ronda && s.abierta) { s.abierta = false; s.resultado = repartir(s.nombres, s.votos); } return null; }
+      if (fn === 'quien_ver') return { ...s };
+    };
+  })();
+
+  async function cargar() {
+    if (!DEMO && !CLAVE) return aviso('Este link es de quien organiza', 'Para votar, escanea el QR de la tele o entra a joosemau-beep.github.io/quien-es-el-mas');
+    aviso('Prendiendo las luces…', 'Revisando la llave.');
+    try {
+      if (!await rpc('quien_llave', { p_clave: CLAVE })) return aviso('Esta llave no sirve', 'Revisa que abriste el link de quien organiza completo, con todo lo que va después de #.');
+    } catch { return aviso('No hay conexión con la nube', 'Revisa el internet y vuelve a intentar.', true); }
+    $('llaveOk').textContent = DEMO ? '' : 'Llave lista. Este link es solo tuyo: no lo compartas.';
+    P = lsP.get();
+    if (P && !(P.nombres && P.cats && P.hist)) P = null;
+    verPrep();
+  }
+
+  // ---------- preparar ----------
+  const leerNombres = () => $('tNombres').value.split(/[\n,]/).map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  const leerCats = () => $('tCats').value.split('\n').map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  function verPrep() {
+    turno++;
+    const prep = lsPrep.get();
+    $('tNombres').value = prep ? prep.nombres : (P ? P.nombres.join('\n') : DEMO ? DEMO_NOMBRES.join('\n') : '');
+    $('tCats').value = prep ? prep.cats : (P ? P.cats.join('\n') : EJEMPLO.join('\n'));
+    contar();
+    $('empezar').hidden = !!P; $('seguir').hidden = !P; $('nueva').hidden = !P;
+    $('nueva').textContent = 'Empezar de nuevo'; delete $('nueva').dataset.seguro;
+    if (P) $('seguir').textContent = P.fase === 'fin' ? 'Ver el resumen' : `Seguir · pregunta ${Math.min(P.i + 1, P.cats.length)} de ${P.cats.length}`;
+    $('prepError').textContent = '';
+    pantalla('prep');
+  }
+  function contar() {
+    const n = leerNombres().length, c = leerCats().length;
+    $('cuantosN').textContent = n ? `${n} ${n === 1 ? 'nombre' : 'nombres'}` : '';
+    $('cuantasC').textContent = c ? `${c} ${c === 1 ? 'pregunta' : 'preguntas'}` : '';
+    lsPrep.set({ nombres: $('tNombres').value, cats: $('tCats').value });
+  }
+  function revisar(nombres, cats) {
+    if (nombres.length < 2) return 'Pon al menos dos nombres, uno por renglón.';
+    if (nombres.length > 60) return 'Caben máximo 60 nombres.';
+    const largo = nombres.find(n => n.length > 40); if (largo) return `«${largo.slice(0, 40)}…» es muy largo; máximo 40 letras por nombre.`;
+    const vistos = new Set();
+    for (const n of nombres) { const k = n.toLocaleLowerCase('es'); if (vistos.has(k)) return `«${n}» está repetido. Si son dos personas, agrégale la inicial del apellido.`; vistos.add(k); }
+    if (!cats.length) return 'Pon al menos una pregunta.';
+    if (cats.length > 100) return 'Caben máximo 100 preguntas.';
+    const larga = cats.find(c => c.length > 200); if (larga) return `Una pregunta es muy larga (máximo 200 letras): «${larga.slice(0, 50)}…»`;
+    return '';
+  }
+  function tomarPrep() {
+    const nombres = leerNombres(), cats = leerCats(), e = revisar(nombres, cats);
+    $('prepError').textContent = e;
+    return e ? null : { nombres, cats };
+  }
+  $('tNombres').addEventListener('input', contar);
+  $('tCats').addEventListener('input', contar);
+  $('revolver').onclick = () => { $('tCats').value = revolver(leerCats()).join('\n'); contar(); };
+  $('ejemplo').onclick = () => { $('tCats').value = EJEMPLO.join('\n'); contar(); };
+  $('empezar').onclick = () => {
+    const t = tomarPrep(); if (!t) return;
+    P = { ...t, i: 0, ronda: null, fase: 'votar', hist: [] };
+    guardar(); abrir();
+  };
+  $('seguir').onclick = async () => {
+    const t = tomarPrep(); if (!t) return;
+    const igual = t.nombres.join('\n') === P.nombres.join('\n') && t.cats[P.i] === P.cats[P.i];
+    P.nombres = t.nombres; P.cats = t.cats;
+    if (P.i >= P.cats.length) P.fase = 'fin';
+    guardar();
+    if (P.fase === 'fin') return verFin();
+    if (P.fase === 'ver') return verResultado(false);
+    if (igual && P.ronda) {
+      try { const d = await rpc('quien_ver'); if (d.ronda === P.ronda) return d.abierta ? verVotar(d) : anotar(d); } catch {}
+    }
+    abrir();
+  };
+  $('nueva').onclick = () => {
+    const b = $('nueva');
+    if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Se borran los resultados. Toca otra vez'; return; }
+    P = null; lsP.del(); verPrep();
+  };
+  $('reintentar').onclick = cargar;
+  document.querySelectorAll('[data-ajustes]').forEach(b => b.onclick = () => verPrep());
+  document.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {});
+  });
+
+  // ---------- algo falló con la nube ----------
+  function falla(texto, otraVez) {
+    $('fallaT').textContent = texto;
+    $('fallaB').onclick = () => { $('falla').hidden = true; otraVez(); };
+    $('falla').hidden = false;
+  }
+  const ocupado = (b, si) => { b.disabled = si; };
+
+  // ---------- votar ----------
+  let abriendo = false;
+  async function abrir(i = P.i) {
+    if (abriendo) return; // doble clic o Enter repetido: una sola pregunta nueva
+    abriendo = true;
+    $('falla').hidden = true;
+    const t = turno;
+    try {
+      const ronda = await rpc('quien_abrir', { p_clave: CLAVE, p_categoria: P.cats[i], p_nombres: P.nombres, p_num: i + 1, p_total: P.cats.length });
+      P.i = i; P.ronda = ronda; P.fase = 'votar'; guardar();
+      if (t === turno) verVotar({ ronda, votos: 0, abierta: true });
+    } catch (e) {
+      if (t !== turno) return;
+      if (e.message === 'llave') return aviso('Esta llave ya no sirve', 'Pide a quien la hizo que la revise.');
+      if (e.message === 'repetidos') { verPrep(); $('prepError').textContent = 'Hay nombres repetidos (sin contar mayúsculas).'; return; }
+      falla('No se pudo abrir la pregunta. Revisa el internet.', () => abrir(i));
+    } finally { abriendo = false; }
+  }
+  function verVotar(d) {
+    const cat = P.cats[P.i], n = cat.length;
+    $('vNum').textContent = `Pregunta ${P.i + 1} de ${P.cats.length}`;
+    $('vCat').textContent = cat;
+    $('vCat').style.setProperty('--tam', n <= 34 ? 'min(7vw,12vh)' : n <= 70 ? 'min(5.6vw,9.6vh)' : n <= 130 ? 'min(4.2vw,7.4vh)' : 'min(3.3vw,5.8vh)');
+    $('vBolas').innerHTML = ''; contadas = 0;
+    $('vRed').textContent = '';
+    ocupado($('cerrar'), false); ocupado($('saltar'), false);
+    pantalla('votar');
+    pintarVotos(d.votos || 0);
+    arrancar();
+  }
+  function pintarVotos(n) {
+    $('vVotos').textContent = n;
+    $('vVotosT').textContent = votosT(n) + (n ? '' : ' todavía');
+    const caja = $('vBolas');
+    if (n < contadas) { caja.innerHTML = ''; contadas = 0; }
+    for (; contadas < Math.min(n, 60); contadas++) {
+      const b = document.createElement('span'); b.className = 'bola'; b.style.setProperty('--c', COLORES[contadas % COLORES.length]);
+      caja.append(b);
+    }
+    $('cerrar').classList.toggle('listo', n >= P.nombres.length);
+  }
+  function arrancar() {
+    parar(); fallas = 0;
+    let pidiendo = false;
+    const paso = async () => {
+      if (document.hidden || pidiendo) return;
+      pidiendo = true;
+      try {
+        const d = await rpc('quien_ver');
+        fallas = 0; $('vRed').textContent = '';
+        if ($('votar').hidden || !P || P.fase !== 'votar') return;
+        if (d.ronda !== P.ronda) return; // otra tele abrió otra pregunta; esta se queda quieta
+        if (!d.abierta) return anotar(d); // la cerraron desde otra pestaña
+        pintarVotos(d.votos);
+      } catch { if (++fallas >= 2) $('vRed').textContent = 'Sin conexión, reintentando…'; }
+      finally { pidiendo = false; }
+    };
+    sondeo = setInterval(paso, SONDEO);
+  }
+  function parar() { clearInterval(sondeo); sondeo = null; }
+  async function cerrar() {
+    if ($('cerrar').disabled) return;
+    ocupado($('cerrar'), true); ocupado($('saltar'), true); parar();
+    const t = turno;
+    try {
+      await rpc('quien_cerrar', { p_clave: CLAVE, p_ronda: P.ronda });
+      const d = await rpc('quien_ver');
+      anotar(d, t === turno);
+    } catch { if (t !== turno) return; ocupado($('cerrar'), false); ocupado($('saltar'), false); arrancar(); falla('No se pudo cerrar la votación. Revisa el internet.', cerrar); }
+  }
+  function anotar(d, mostrar = true) {
+    parar();
+    P.hist[P.i] = { cat: P.cats[P.i], res: d.ronda === P.ronda && d.resultado ? d.resultado : {} };
+    P.fase = 'ver'; guardar();
+    if (mostrar) verResultado(true);
+  }
+  $('cerrar').onclick = cerrar;
+  $('saltar').onclick = async () => {
+    if ($('saltar').disabled) return;
+    ocupado($('saltar'), true); ocupado($('cerrar'), true); parar();
+    rpc('quien_cerrar', { p_clave: CLAVE, p_ronda: P.ronda }).catch(() => {});
+    P.hist[P.i] = { cat: P.cats[P.i], res: null };
+    siguiente();
+  };
+
+  // ---------- resultado: las esferas caen y se apilan ----------
+  let animando = null;
+  function verResultado(animar) {
+    clearTimeout(animando);
+    const h = P.hist[P.i], res = h.res || {};
+    $('rNum').textContent = `Pregunta ${P.i + 1} de ${P.cats.length}`;
+    $('rCat').textContent = h.cat;
+    $('gana').innerHTML = ''; $('siguiente').hidden = true;
+    $('siguiente').textContent = P.i + 1 >= P.cats.length ? 'Ver el resumen' : 'Siguiente pregunta';
+    const filas = Object.entries(res).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || P.nombres.indexOf(a[0]) - P.nombres.indexOf(b[0]));
+    const total = filas.reduce((s, [, n]) => s + n, 0);
+    pantalla('ver');
+    const cols = $('cols');
+    if (!filas.length) { cols.innerHTML = '<p class="nadie">Nadie votó en esta.</p>'; return terminar(filas, total); }
+    const vis = filas.slice(0, 10);
+    // orden de pantalla: el más votado al centro, los demás a los lados (como árbol)
+    const orden = []; vis.forEach((f, k) => k % 2 ? orden.unshift(f) : orden.push(f));
+    cols.innerHTML = orden.map(([nom]) => `<div class="col" style="--c:${color(nom)}"><span class="num">0</span><div class="pila"></div><div class="nom">${esc(nom)}</div></div>`).join('');
+    cols.classList.toggle('largos', vis.length > 4 && vis.some(([nom]) => nom.length > 9));
+    medir(vis.length, vis[0][1]);
+    const col = nom => cols.children[orden.findIndex(f => f[0] === nom)];
+    // las esferas caen por niveles: primero una a cada quien, luego la segunda… el que gana se ve al final
+    const caidas = [];
+    for (let nivel = 1; nivel <= vis[0][1]; nivel++) for (const [nom, n] of [...vis].reverse()) if (n >= nivel) caidas.push(nom);
+    const tic = Math.max(90, Math.min(380, 3200 / caidas.length));
+    const soltar = nom => {
+      const c = col(nom), b = document.createElement('span'); b.className = 'bola';
+      c.querySelector('.pila').append(b);
+      const num = c.querySelector('.num'); num.textContent = +num.textContent + 1;
+    };
+    if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { caidas.forEach(soltar); return terminar(filas, total, col); }
+    let k = 0;
+    const uno = () => { if (k < caidas.length) { soltar(caidas[k++]); animando = setTimeout(uno, k === caidas.length ? 700 : tic); } else terminar(filas, total, col); };
+    animando = setTimeout(uno, 500);
+  }
+  function medir(k, max) {
+    const cols = $('cols'), alto = cols.clientHeight, ancho = cols.clientWidth;
+    const w = Math.min(ancho * .16, (ancho - (k - 1) * ancho * .024) / k);
+    const libre = alto - innerHeight * (cols.classList.contains('largos') ? .235 : .19); // número, nombre (1 o 2 renglones) y estrella
+    const b = Math.max(10, Math.min(w * .62, libre / (max * 1.24 + 1.85), innerHeight * .1));
+    cols.style.setProperty('--w', w + 'px'); cols.style.setProperty('--b', b + 'px');
+    // que la palabra más larga quepa entera en su columna (Figtree negrita ≈ .58em por letra)
+    const palabra = Math.max(...[...cols.querySelectorAll('.nom')].flatMap(n => n.textContent.split(' ').map(x => x.length)));
+    cols.style.setProperty('--fn', Math.min(innerWidth * .023, innerHeight * .038, w * .96 / (palabra * .58)) + 'px');
+  }
+  function terminar(filas, total, col) {
+    animando = null;
+    if (filas.length) {
+      const max = filas[0][1], ganan = filas.filter(f => f[1] === max).map(f => f[0]);
+      for (const nom of ganan) {
+        const c = col(nom); if (!c) continue;
+        c.classList.add('ganador');
+        c.insertAdjacentHTML('afterbegin', '<svg class="tope" aria-hidden="true"><use href="#estrella"/></svg>');
+      }
+      $('gana').innerHTML = (ganan.length === 1 ? `¡${esc(ganan[0])}!` : `¡Empate! ${esc(lista(ganan))}`) +
+        `<small>${max} de ${total} ${votosT(total)}${ganan.length > 1 ? ' cada quien' : ''}</small>`;
+    }
+    $('siguiente').hidden = false;
+  }
+  function siguiente() {
+    clearTimeout(animando);
+    const i = P.i + 1;
+    if (i >= P.cats.length) { P.i = i; P.fase = 'fin'; guardar(); return verFin(); }
+    abrir(i);
+  }
+  $('siguiente').onclick = siguiente;
+  addEventListener('resize', () => { if (!$('ver').hidden && P.hist[P.i] && !animando) verResultado(false); });
+
+  // ---------- final ----------
+  function verFin() {
+    const jugadas = P.hist.filter(h => h && h.res);
+    const ganadores = jugadas.map(h => {
+      const f = Object.entries(h.res).filter(([, n]) => n > 0), max = Math.max(0, ...f.map(x => x[1]));
+      return f.filter(x => x[1] === max).map(x => x[0]);
+    });
+    const veces = {};
+    ganadores.flat().forEach(n => veces[n] = (veces[n] || 0) + 1);
+    const top = Math.max(0, ...Object.values(veces)), estrellas = Object.keys(veces).filter(n => veces[n] === top);
+    $('estrellaNoche').innerHTML = !top ? 'No se votó en ninguna pregunta.' :
+      `La estrella de la noche: <b>${esc(lista(estrellas))}</b>, con ${top} ${top === 1 ? 'categoría' : 'categorías'}${estrellas.length > 1 ? ' cada quien' : ''}.`;
+    $('resumen').innerHTML = P.hist.map(h => {
+      if (!h) return '';
+      if (!h.res) return `<div class="salto"><p>${esc(h.cat)}</p><b>Saltada</b></div>`;
+      const g = ganadores[jugadas.indexOf(h)];
+      return `<div style="--c:${g.length ? color(g[0]) : 'var(--raya)'}"><p>${esc(h.cat)}</p><b>${g.length ? esc(lista(g)) : 'Nadie votó'}</b></div>`;
+    }).join('');
+    pantalla('fin');
+  }
+  $('otra').onclick = () => { P = null; lsP.del(); verPrep(); };
+
+  // ---------- teclado: Espacio o Enter hace lo principal ----------
+  addEventListener('keydown', e => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (e.target.closest && e.target.closest('button,textarea,input,a')) return;
+    const b = !$('votar').hidden ? $('cerrar') : !$('ver').hidden && !$('siguiente').hidden ? $('siguiente') : null;
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && sondeo) $('vRed').textContent = ''; });
+  // que la tele no se apague a media partida
+  const despierta = () => navigator.wakeLock?.request('screen').catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) despierta(); });
+  despierta();
+
+  if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="prueba">Modo de prueba · votos de mentira</div>');
+  cargar();
+}
+</script>
+</body>
+</html>

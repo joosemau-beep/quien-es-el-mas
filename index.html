@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¿Quién es el más…? · vota</title>
+<meta name="description" content="Vota desde tu celular. Los votos son secretos.">
+<meta property="og:title" content="¿Quién es el más…? · vota desde tu celular">
+<meta property="og:description" content="Juego de votos de la posada. Los votos son secretos; en la tele solo salen los totales.">
+<meta property="og:image" content="https://joosemau-beep.github.io/quien-es-el-mas/vista.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d3428">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='13' y='2' width='6' height='5' rx='1.5' fill='%23e0b04f'/%3E%3Ccircle cx='16' cy='19' r='12' fill='%23b8212f'/%3E%3Cellipse cx='11.5' cy='14.5' rx='3' ry='2' fill='%23fff' opacity='.45'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500..800,0..100;1,9..144,500..800,0..100&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="comun.css">
+<style>
+/* VOICE: el control remoto de cada invitado: tocar un nombre y listo; nada que leer.
+   IDEA: cada nombre es una etiqueta de regalo con su esfera del mismo color que en la tele; tu voto queda envuelto en rojo.
+   LAYOUT: una columna; la pregunta arriba, los nombres en dos columnas y el estado pegado abajo. */
+main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.red{position:sticky;top:0;z-index:5;margin:0 -18px 10px;padding:8px 18px;background:#5c3d0c;color:#ffe2a6;font-weight:600;font-size:15px;text-align:center}
+.solo{min-height:calc(100dvh - 120px);display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding-bottom:40px}
+.solo h1{font-size:clamp(34px,10vw,46px)}
+.solo p{margin:0;color:#dfe6e1;font-size:18px;max-width:22em}
+.solo p.antes{color:var(--oro);font-size:20px;margin-bottom:-4px}
+.solo .grande{--b:104px;--c:var(--arandano);margin-bottom:14px;transform-origin:50% -60px;animation:mece 3.2s ease-in-out infinite}
+.solo .grande::after{content:'';position:absolute;left:50%;bottom:calc(100% + 14px);width:2px;height:60px;margin-left:-1px;background:linear-gradient(#e0b04f00,var(--oro))}
+@keyframes mece{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.tuvoto{margin-top:8px!important;background:#ffffff12;border-radius:99px;padding:6px 16px;font-weight:600}
+.tuvoto b{color:var(--oro)}
+#vota .antes{font-size:19px;margin:6px 0 4px}
+#cat{font-size:clamp(28px,8.4vw,38px);line-height:1.08;overflow-wrap:anywhere}
+.instr{margin:10px 0 16px;color:#cfd8d2;font-size:16px}
+.nombres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nombre{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 12px;border:0;border-radius:14px;text-align:left;font-weight:700;font-size:18px;line-height:1.15;color:var(--tinta);background:var(--papel);box-shadow:0 6px 14px rgb(0 0 0/.28),inset 0 -3px 0 #0000000f;transition:transform .12s,opacity .2s,background .2s}
+.nombre:active{transform:scale(.96)}
+.nombre .bola{--b:24px;margin-top:4px}
+.nombre span:last-child{overflow-wrap:anywhere}
+.nombres.hay .nombre:not(.mio){background:#d9d5c8;color:#4b544f}
+.nombre.mio{color:#fff;background:linear-gradient(#c52a38,var(--arandano));outline:2px dashed #f3c76acc;outline-offset:-6px;box-shadow:0 8px 18px rgb(0 0 0/.35),0 0 0 3px var(--oro)}
+.nombre.mio::after{content:'';position:absolute;top:-8px;right:-6px;width:26px;height:26px;border-radius:50%;background:var(--oro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%231d2621' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 50%/18px no-repeat;box-shadow:0 3px 6px rgb(0 0 0/.3)}
+.estado{position:sticky;bottom:0;z-index:4;margin:16px -18px 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#08231b00,#08231bf2 30%);text-align:center;font-size:16px;color:#dfe6e1;min-height:58px}
+.estado b{color:#fff}
+.estado small{display:block;color:#9fb0a7;font-size:14px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="luces" aria-hidden="true"></div>
+<main>
+  <div class="red" id="red" role="status" hidden>Sin conexión, reintentando…</div>
+
+  <section class="solo pant" id="cargando">
+    <span class="bola grande" aria-hidden="true"></span>
+    <h1>¿Quién es el más…?</h1>
+    <p>Conectando…</p>
+  </section>
+
+  <section class="solo pant" id="espera" hidden>
+    <span class="bola grande" aria-hidden="true"></span>
+    <p class="antes">¿Quién es el más…?</p>
+    <h1>Todavía no empieza</h1>
+    <p>Deja esta página abierta: en cuanto salga la pregunta en la tele, aparece aquí solita.</p>
+  </section>
+
+  <section class="pant" id="vota" hidden>
+    <p class="antes" id="num"></p>
+    <h1 id="cat"></h1>
+    <p class="instr">Toca a quien creas. Tu voto es secreto.</p>
+    <div class="nombres" id="nombres"></div>
+    <p class="estado" id="estado" aria-live="polite"></p>
+  </section>
+
+  <section class="solo pant" id="cerrada" hidden>
+    <span class="bola grande" aria-hidden="true" style="--c:var(--oro)"></span>
+    <p class="antes" id="cNum"></p>
+    <h1>¡Mira la tele!</h1>
+    <p id="cSig">Ya se cerró la votación. La siguiente pregunta aparece aquí solita.</p>
+    <p class="tuvoto" id="tuVoto" hidden></p>
+  </section>
+</main>
+
+<script>
+{
+  const NUBE = 'https://zyuwghznifofdkaiozfb.supabase.co/rest/v1/rpc/';
+  const LLAVE = 'sb_publishable_b48BypnxEtWiDy6_AoQ0cg_8uGHNd2H'; // pública; solo deja ver la pregunta y votar
+  const COLORES = ['#ef5560', '#efbf4f', '#45b37e', '#f3efe4', '#ef8a3c', '#7cc8de', '#c58ae0', '#f590b5', '#a5d36c', '#e9b98a'];
+  const SONDEO = 1500;
+  const DEMO = location.hash === '#demo';
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const guarda = k => ({
+    get: () => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set: v => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  });
+  const lsVoto = guarda('quien.voto' + (DEMO ? '.demo' : ''));
+
+  // un token al azar por celular: deja cambiar tu voto sin que nadie sepa quién eres
+  const TOKEN = (() => {
+    let t; try { t = localStorage.getItem('quien.token'); } catch {}
+    if (!t || t.length < 16) {
+      t = crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+      try { localStorage.setItem('quien.token', t); } catch {}
+    }
+    return t;
+  })();
+
+  // tope de 10 s por pedido (Safari viejo no trae AbortSignal.timeout)
+  const limite = ms => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+  async function rpc(fn, body = {}) {
+    if (DEMO) return falsa(fn, body);
+    const r = await fetch(NUBE + fn, { method: 'POST', headers: { apikey: LLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: limite(10000) });
+    const t = await r.text(); let d = null;
+    try { d = t ? JSON.parse(t) : null; } catch {}
+    if (!r.ok) { const e = new Error((d && d.message) || 'red'); e.status = r.status; throw e; }
+    return d;
+  }
+  // #demo: una ronda de mentiras que se cierra sola unos segundos después de votar
+  const falsa = (() => {
+    const N = ['Ana', 'Beto', 'Caro', 'Dani', 'Emi', 'Fer', 'Gaby', 'Hugo', 'Iván', 'Juli'];
+    const C = ['¿Quién es el más impuntual?', '¿Quién es el más probable que se acabe los tamales?', '¿Quién es el que dice «ya me voy» y se queda dos horas más?'];
+    let k = 0, reloj = null;
+    const nueva = () => ({ ronda: 'demo-' + k, num: k % 3 + 1, total: 3, categoria: C[k % 3], nombres: N, abierta: true, votos: 3 + (k % 4), resultado: null });
+    let s = nueva();
+    return async (fn, b) => {
+      await new Promise(r => setTimeout(r, 120));
+      if (fn === 'quien_ver') return { ...s };
+      if (fn === 'quien_votar') {
+        if (!s.abierta || b.p_ronda !== s.ronda) { const e = new Error('cerrada'); e.status = 400; throw e; }
+        s.votos++; clearTimeout(reloj);
+        reloj = setTimeout(() => { s.abierta = false; reloj = setTimeout(() => { k++; s = nueva(); }, 5000); }, 4000);
+        return null;
+      }
+    };
+  })();
+
+  let ultimo = null;           // lo último que dijo la nube
+  let pintada = '';            // qué ronda y nombres están dibujados
+  let fallas = 0, pidiendo = false, problema = '';
+  const mio = () => { const v = lsVoto.get(); return v && ultimo && v.ronda === ultimo.ronda ? v.nombre : null; };
+  const pantalla = id => { for (const s of ['cargando', 'espera', 'vota', 'cerrada']) $(s).hidden = s !== id; };
+
+  function pintar(d) {
+    const antes = ultimo; ultimo = d;
+    if (!d || !d.ronda) return pantalla('espera');
+    if (!d.abierta) {
+      $('cNum').textContent = `Pregunta ${d.num} de ${d.total}`;
+      $('cSig').textContent = d.num >= d.total ? 'Ya se cerró la última votación.' : 'Ya se cerró la votación. La siguiente pregunta aparece aquí solita.';
+      const m = mio(); $('tuVoto').hidden = !m;
+      if (m) $('tuVoto').innerHTML = `Votaste por <b>${esc(m)}</b>`;
+      return pantalla('cerrada');
+    }
+    const clave = d.ronda + '\n' + d.nombres.join('\n');
+    if (clave !== pintada) {
+      pintada = clave; problema = '';
+      $('num').textContent = `Pregunta ${d.num} de ${d.total}`;
+      $('cat').textContent = d.categoria;
+      $('nombres').innerHTML = d.nombres.map((n, i) =>
+        `<button class="nombre" type="button" data-i="${i}" aria-pressed="false"><span class="bola" style="--c:${COLORES[i % COLORES.length]}" aria-hidden="true"></span><span>${esc(n)}</span></button>`).join('');
+      if (antes && antes.ronda !== d.ronda && navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(60);
+      if (antes && antes.ronda !== d.ronda) scrollTo({ top: 0 });
+    }
+    marcar();
+    pantalla('vota');
+  }
+  function marcar() {
+    const m = mio(), d = ultimo;
+    $('nombres').classList.toggle('hay', !!m);
+    for (const b of $('nombres').children) {
+      const si = d.nombres[+b.dataset.i] === m;
+      b.classList.toggle('mio', si); b.setAttribute('aria-pressed', si);
+    }
+    const n = d.votos;
+    if (problema) return $('estado').innerHTML = `<b>${problema}</b>`;
+    $('estado').innerHTML = (m ? `Votaste por <b>${esc(m)}</b>. Puedes cambiarlo mientras siga abierta.` : 'Toca un nombre para votar.') +
+      `<small>${n} ${n === 1 ? 'voto' : 'votos'} hasta ahora</small>`;
+  }
+
+  async function refrescar() {
+    if (document.hidden || pidiendo) return;
+    pidiendo = true;
+    try {
+      const d = await rpc('quien_ver');
+      fallas = 0; $('red').hidden = true;
+      if (!enviando) pintar(d);
+    } catch { if (++fallas >= 2) $('red').hidden = false; }
+    pidiendo = false;
+  }
+
+  // votar: el último toque es el que cuenta; se mandan en fila para que no se crucen
+  let enviando = false, quiere = null, firme = null; // firme = el último voto que la nube sí guardó
+  $('nombres').addEventListener('click', e => {
+    const b = e.target.closest('.nombre'); if (!b || !ultimo || !ultimo.abierta) return;
+    const nombre = ultimo.nombres[+b.dataset.i];
+    if (!enviando) firme = lsVoto.get();
+    quiere = { ronda: ultimo.ronda, nombre };
+    problema = '';
+    lsVoto.set({ ronda: ultimo.ronda, nombre }); marcar();
+    mandar();
+  });
+  async function mandar() {
+    if (enviando) return;
+    enviando = true;
+    while (quiere) {
+      const q = quiere; quiere = null;
+      try { await rpc('quien_votar', { p_ronda: q.ronda, p_token: TOKEN, p_nombre: q.nombre }); firme = { ronda: q.ronda, nombre: q.nombre }; }
+      catch (e) {
+        if (quiere) continue; // ya tocó otro nombre: ese es el que se manda
+        lsVoto.set(firme);
+        if (e.message === 'lleno') problema = 'Ya se juntaron demasiados votos en esta pregunta.';
+        else if (e.message !== 'cerrada' && e.message !== 'nombre') problema = 'No se mandó tu voto. Revisa el internet y toca otra vez.';
+      }
+    }
+    enviando = false;
+    if (ultimo && ultimo.abierta) marcar();
+    refrescar();
+  }
+
+  document.addEventListener('visibilitychange', refrescar);
+  addEventListener('pageshow', refrescar);
+  setInterval(refrescar, SONDEO);
+  if (DEMO) document.body.insertAdjacentHTML('beforeend', '<div class="prueba">Modo de prueba</div>');
+  refrescar();
+}
+</script>
+</body>
+</html>
