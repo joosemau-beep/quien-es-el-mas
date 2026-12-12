@@ -107,7 +107,7 @@
       <textarea id="tNombres" spellcheck="false" placeholder="Un nombre por renglón&#10;Ana&#10;Beto&#10;Caro"></textarea></label>
     <div class="tarjeta" style="--c:var(--oro)"><label class="tt" for="tCats">Las preguntas <em id="cuantasC"></em></label>
       <textarea id="tCats" spellcheck="false" placeholder="Una pregunta por renglón"></textarea>
-      <span class="mini"><button id="revolver" type="button">Revolver el orden</button><button id="ejemplo" type="button">Poner las de ejemplo</button></span></div>
+      <span class="mini"><button id="revolver" type="button">Revolver el orden</button><button id="ejemplo" type="button">Volver a las originales</button></span></div>
   </div>
   <p class="error" id="prepError" role="alert"></p>
   <div class="acciones">
@@ -160,23 +160,22 @@
   const NUBE = 'https://zyuwghznifofdkaiozfb.supabase.co/rest/v1/rpc/';
   const LLAVE = 'sb_publishable_b48BypnxEtWiDy6_AoQ0cg_8uGHNd2H'; // pública; abrir y cerrar piden además la llave del anfitrión
   const COLORES = ['#ef5560', '#efbf4f', '#45b37e', '#f3efe4', '#ef8a3c', '#7cc8de', '#c58ae0', '#f590b5', '#a5d36c', '#e9b98a'];
-  const EJEMPLO = [
-    '¿Quién es el más impuntual?',
-    '¿Quién es el más dramático?',
-    '¿Quién es el más fiestero?',
-    '¿Quién es el más competitivo?',
-    '¿Quién es el más distraído?',
-    '¿Quién es el más romántico?',
-    '¿Quién es el más probable que se quede dormido en la cena de Navidad?',
-    '¿Quién es el más probable que regale algo comprado de última hora?',
-    '¿Quién es el más probable que se acabe los tamales?',
-    '¿Quién es el más probable que llore con una película navideña?',
-    '¿Quién es el que más tarda en contestar los mensajes?',
-    '¿Quién es el que dice «ya me voy» y se queda dos horas más?',
-    '¿Quién es el mejor para dar consejos?',
-    '¿Quién es el que más fotos se toma?',
-    '¿Quién sobreviviría menos en una película de terror?',
-    '¿Quién es el más probable que se haga famoso?',
+  const PREGUNTAS = [ // las de Mau
+    'El tazo dorado',
+    'El más pendejo',
+    'El boca de caca',
+    'El más mandilón',
+    'La máquina de chambeo',
+    'El coqueta y audaz',
+    'El Capamola',
+    'El más chobo',
+    'El más Imanol',
+    'El más teto',
+    'El que va a embarazar primero',
+    'El más fit',
+    'El más naco',
+    'El primer anexo',
+    'El más HDP',
   ];
   const DEMO_NOMBRES = ['Ana', 'Beto', 'Caro', 'Dani', 'Emi', 'Fer', 'Gaby', 'Hugo', 'Iván', 'Juli'];
   const SONDEO = 1500;
@@ -260,7 +259,7 @@
     turno++;
     const prep = lsPrep.get();
     $('tNombres').value = prep ? prep.nombres : (P ? P.nombres.join('\n') : DEMO ? DEMO_NOMBRES.join('\n') : '');
-    $('tCats').value = prep ? prep.cats : (P ? P.cats.join('\n') : EJEMPLO.join('\n'));
+    $('tCats').value = prep && prep.tocadas ? prep.cats : (P ? P.cats.join('\n') : PREGUNTAS.join('\n'));
     contar();
     $('empezar').hidden = !!P; $('seguir').hidden = !P; $('nueva').hidden = !P;
     $('nueva').textContent = 'Empezar de nuevo'; delete $('nueva').dataset.seguro;
@@ -272,7 +271,6 @@
     const n = leerNombres().length, c = leerCats().length;
     $('cuantosN').textContent = n ? `${n} ${n === 1 ? 'nombre' : 'nombres'}` : '';
     $('cuantasC').textContent = c ? `${c} ${c === 1 ? 'pregunta' : 'preguntas'}` : '';
-    lsPrep.set({ nombres: $('tNombres').value, cats: $('tCats').value });
   }
   function revisar(nombres, cats) {
     if (nombres.length < 2) return 'Pon al menos dos nombres, uno por renglón.';
@@ -290,10 +288,14 @@
     $('prepError').textContent = e;
     return e ? null : { nombres, cats };
   }
-  $('tNombres').addEventListener('input', contar);
-  $('tCats').addEventListener('input', contar);
-  $('revolver').onclick = () => { $('tCats').value = revolver(leerCats()).join('\n'); contar(); };
-  $('ejemplo').onclick = () => { $('tCats').value = EJEMPLO.join('\n'); contar(); };
+  const guardarPrep = tocadas => {
+    contar();
+    lsPrep.set({ nombres: $('tNombres').value, cats: $('tCats').value, tocadas: tocadas ?? !!lsPrep.get()?.tocadas });
+  };
+  $('tNombres').addEventListener('input', () => guardarPrep());
+  $('tCats').addEventListener('input', () => guardarPrep(true));
+  $('revolver').onclick = () => { $('tCats').value = revolver(leerCats()).join('\n'); guardarPrep(true); };
+  $('ejemplo').onclick = () => { $('tCats').value = PREGUNTAS.join('\n'); guardarPrep(false); };
   $('empezar').onclick = () => {
     const t = tomarPrep(); if (!t) return;
     P = { ...t, i: 0, ronda: null, fase: 'votar', hist: [] };
