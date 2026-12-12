@@ -34,8 +34,8 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
 @keyframes mece{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 .tuvoto{margin-top:8px!important;background:#ffffff12;border-radius:99px;padding:6px 16px;font-weight:600}
 .tuvoto b{color:var(--oro)}
-#vota .antes,#quien .antes{font-size:19px;margin:6px 0 4px}
-#cat,#quien h1{font-size:clamp(28px,8.4vw,38px);line-height:1.08;overflow-wrap:anywhere}
+#vota .antes{font-size:19px;margin:6px 0 4px}
+#cat{font-size:clamp(28px,8.4vw,38px);line-height:1.08;overflow-wrap:anywhere}
 .instr{margin:10px 0 16px;color:#cfd8d2;font-size:16px}
 .nombres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nombre{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 12px;border:0;border-radius:14px;text-align:left;font-weight:700;font-size:18px;line-height:1.15;color:var(--tinta);background:var(--papel);box-shadow:0 6px 14px rgb(0 0 0/.28),inset 0 -3px 0 #0000000f;transition:transform .12s,opacity .2s,background .2s}
@@ -71,6 +71,11 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
 .fotoMsg{min-height:1.5em;font-weight:600}
 .fotoMsg.mal{color:#ffb3b8!important}
 .ligas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
+.campo{display:flex;gap:10px;width:min(100%,440px);margin-top:8px}
+.campo input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:600;padding:14px 16px;border:0;border-radius:14px;background:var(--papel);color:var(--tinta);box-shadow:inset 0 2px 5px rgb(0 0 0/.18)}
+.campo input::placeholder{color:#8a918c;font-weight:500}
+.campo input:focus{outline:3px solid var(--oro);outline-offset:2px}
+.campo .boton{flex:none}
 .aviso-ronda{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -18px 12px;padding:10px 18px;background:var(--oro);color:var(--tinta);font-weight:700}
 .aviso-ronda button{border:0;border-radius:10px;background:var(--tinta);color:#fff;font-weight:700;padding:8px 14px}
 </style>
@@ -88,12 +93,13 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
     <p>Conectando…</p>
   </section>
 
-  <section class="pant" id="quien" hidden>
-    <p class="antes">Antes de empezar</p>
-    <h1>¿Quién eres?</h1>
-    <p class="instr">Si te votan, tu foto sale en el podio de la tele. Es opcional y tu voto sigue siendo secreto.</p>
-    <div class="nombres" id="quienNombres"></div>
-    <button class="saltar" id="quienSaltar">Ahora no</button>
+  <section class="solo pant" id="quien" hidden>
+    <p class="antes">¿Quién es el más…?</p>
+    <h1>¿Cómo te llamas?</h1>
+    <p>Así sales en la lista para que te voten. Usa el nombre con el que te conocen.</p>
+    <form class="campo" id="quienForm" autocomplete="off"><input id="quienNombre" maxlength="40" autocomplete="nickname" autocapitalize="words" enterkeyhint="go" placeholder="Tu nombre" aria-label="Tu nombre"><button class="boton" id="quienEntrar">Entrar</button></form>
+    <p class="fotoMsg" id="quienMsg" role="status"></p>
+    <button class="saltar" id="quienSaltar" type="button">Solo quiero votar</button>
   </section>
 
   <section class="solo pant" id="foto" hidden>
@@ -103,14 +109,14 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
     <input type="file" id="archivo" accept="image/*" hidden>
     <p class="fotoMsg" id="fotoMsg" role="status">Una selfie donde se te vea la cara.</p>
     <div class="botones"><label class="boton" for="archivo" id="fotoElegir">Tomar o elegir foto</label><button class="boton" id="fotoUsar" hidden>Usar esta foto</button></div>
-    <div class="ligas"><button id="fotoOtro"></button><button id="fotoQuitar" hidden>Quitar mi foto</button><button id="fotoSaltar">Ahora no</button></div>
+    <div class="ligas"><button id="fotoOtro">Cambiar mi nombre</button><button id="fotoQuitar" hidden>Quitar mi foto</button><button id="fotoSaltar">Ahora no</button></div>
   </section>
 
   <section class="solo pant" id="espera" hidden>
     <span class="bola grande" aria-hidden="true"></span>
     <p class="antes">¿Quién es el más…?</p>
     <h1>Todavía no empieza</h1>
-    <p>Deja esta página abierta: en cuanto salga la pregunta en la tele, aparece aquí solita.</p>
+    <p id="esperaP">Deja esta página abierta: en cuanto salga la pregunta en la tele, aparece aquí solita.</p>
   </section>
 
   <section class="pant" id="vota" hidden>
@@ -133,7 +139,7 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
 <script>
 {
   const NUBE = 'https://zyuwghznifofdkaiozfb.supabase.co/rest/v1/rpc/';
-  const LLAVE = 'sb_publishable_b48BypnxEtWiDy6_AoQ0cg_8uGHNd2H'; // pública; solo deja ver la pregunta, votar y subir tu foto
+  const LLAVE = 'sb_publishable_b48BypnxEtWiDy6_AoQ0cg_8uGHNd2H'; // pública; solo deja ver la pregunta, votar y registrarte con tu foto
   const COLORES = ['#ef5560', '#efbf4f', '#45b37e', '#f3efe4', '#ef8a3c', '#7cc8de', '#c58ae0', '#f590b5', '#a5d36c', '#e9b98a'];
   const SONDEO = 1500;
   const DEMO = location.hash === '#demo';
@@ -148,7 +154,7 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
   const lsVoto = guarda('quien.voto' + sufijo), lsYo = guarda('quien.yo' + sufijo), lsSaltado = guarda('quien.saltado' + sufijo);
 
   // dos tokens al azar por celular, sin relación entre sí:
-  // uno para votar (así cambias tu voto sin que nadie sepa quién eres) y otro para tu foto (solo tú la cambias)
+  // uno para votar (así cambias tu voto sin que nadie sepa quién eres) y otro para tu registro (solo tú cambias tu nombre y tu foto)
   const token = k => {
     let t; try { t = localStorage.getItem(k); } catch {}
     if (!t || t.length < 16) {
@@ -169,20 +175,28 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
     if (!r.ok) { const e = new Error((d && d.message) || 'red'); e.status = r.status; throw e; }
     return d;
   }
-  // #demo: primero "¿Quién eres?" y unos segundos después una ronda de mentiras que se cierra sola al votar
+  // #demo: unos ya registrados; te registras tú y a los 12 s sale una ronda de mentiras que se cierra sola al votar
   const falsa = (() => {
-    const N = ['Ana', 'Beto', 'Caro', 'Dani', 'Emi', 'Fer', 'Gaby', 'Hugo', 'Iván', 'Juli'];
     const C = ['El tazo dorado', 'El más fit', 'El que va a embarazar primero'];
-    let k = 0, reloj = null;
-    const nueva = () => ({ ronda: 'demo-' + k, num: k % 3 + 1, total: 3, categoria: C[k % 3], nombres: N, lista: N, abierta: true, votos: 3 + (k % 4), resultado: null });
-    let s = { ronda: null, lista: N };
-    setTimeout(() => { s = nueva(); }, 9000);
+    const reg = ['Ana', 'Beto', 'Caro', 'Dani', 'Emi'];
+    let k = 0, reloj = null, mio = null;
+    const nueva = () => ({ ronda: 'demo-' + k, num: k % 3 + 1, total: 3, categoria: C[k % 3], nombres: [...reg], abierta: true, votos: 3 + (k % 4), resultado: null });
+    let s = { ronda: null };
+    setTimeout(() => { s = nueva(); }, 12000);
+    const falla = m => { const e = new Error(m); e.status = 400; throw e; };
     return async (fn, b) => {
       await new Promise(r => setTimeout(r, fn === 'quien_subir' ? 700 : 120));
-      if (fn === 'quien_ver') return { ...s };
+      if (fn === 'quien_ver') return { ...s, lista: [...reg] };
+      if (fn === 'quien_registrar') {
+        const n = b.p_nombre.trim().replace(/\s+/g, ' ');
+        if (!n || n.length > 40) falla('nombre');
+        if (reg.some(x => x.toLowerCase() === n.toLowerCase() && x !== mio)) falla('ocupado');
+        if (mio) reg[reg.indexOf(mio)] = n; else reg.push(n);
+        mio = n; return n;
+      }
       if (fn === 'quien_subir' || fn === 'quien_soltar') return null;
       if (fn === 'quien_votar') {
-        if (!s.abierta || b.p_ronda !== s.ronda) { const e = new Error('cerrada'); e.status = 400; throw e; }
+        if (!s.abierta || b.p_ronda !== s.ronda) falla('cerrada');
         s.votos++; clearTimeout(reloj);
         reloj = setTimeout(() => { s.abierta = false; reloj = setTimeout(() => { k++; s = nueva(); }, 5000); }, 4000);
         return null;
@@ -193,27 +207,29 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
   let ultimo = null;           // lo último que dijo la nube
   let pintada = '';            // qué ronda y nombres están dibujados
   let fallas = 0, pidiendo = false, problema = '';
-  let registro = null;         // null | 'quien' | 'foto': el celular está eligiendo quién es o su foto
-  let pedido = false;          // lo abrió la persona (y no el juego): no se lo quitamos al salir una pregunta
-  let yo = lsYo.get();         // {nombre, foto (data URL) | null}
+  let registro = null;         // null | 'quien' | 'foto': el celular está escribiendo su nombre o eligiendo su foto
+  let pedido = false;          // lo abrió (o lo empezó a llenar) la persona: no se lo quitamos al salir una pregunta
+  let yo = lsYo.get();         // {nombre, foto (data URL) | null, desde}: con qué nombre está registrado este celular
+  let preguntaEn = 0;          // cuándo salió el pedido cuya respuesta se pintó (una respuesta vieja no borra un registro nuevo)
   const mio = () => { const v = lsVoto.get(); return v && ultimo && v.ronda === ultimo.ronda ? v.nombre : null; };
   const pantalla = id => { for (const s of ['cargando', 'quien', 'foto', 'espera', 'vota', 'cerrada']) $(s).hidden = s !== id; };
-  const lista = d => d && (d.lista || (d.ronda ? d.nombres : null));
-  const colorDe = (nombre, l) => COLORES[Math.max(0, (l || []).indexOf(nombre)) % COLORES.length];
-  const cara = (nombre, url, l) => url ? `<img src="${esc(url)}" alt="">` : `<span class="cara-ini" style="--c:${colorDe(nombre, l)}">${esc([...nombre][0] || '?')}</span>`;
+  const lista = d => (d && d.lista) || [];
+  const colorDe = nombre => COLORES[Math.max(0, lista(ultimo).indexOf(nombre)) % COLORES.length];
+  const cara = (nombre, url) => url ? `<img src="${esc(url)}" alt="">` : `<span class="cara-ini" style="--c:${colorDe(nombre)}">${esc([...nombre][0] || '?')}</span>`;
 
   function pintar(d) {
     const antes = ultimo; ultimo = d;
     const l = lista(d);
-    // si su nombre ya no está en la lista, se olvida (puede volver a elegir)
-    if (yo && l && !l.includes(yo.nombre)) { yo = null; lsYo.set(null); if (registro === 'foto') registro = 'quien'; }
+    // ya no está en el registro (la tele lo quitó o pasaron 2 días): se olvida y puede registrarse otra vez
+    if (yo && !l.includes(yo.nombre) && preguntaEn > (yo.desde || 0)) { yo = null; lsYo.set(null); lsSaltado.set(null); if (registro === 'foto') registro = 'quien'; }
     const abierta = !!(d && d.ronda && d.abierta);
-    // solo pregunta solito antes de que empiece el juego; ya empezado, queda la barrita de arriba
-    if (!registro && !yo && !lsSaltado.get() && l && !d.ronda) { registro = 'quien'; pedido = false; }
+    // sin registrarse, se le pide antes de empezar, o entre preguntas si no votó en la última (acaba de llegar)
+    if (!registro && !yo && !lsSaltado.get() && !abierta && !(d && d.ronda && mio())) { registro = 'quien'; pedido = false; }
     if (registro === 'quien' && !pedido && abierta) registro = null; // ni lo tocó: primero a votar
     $('avisoRonda').hidden = !(registro && abierta);
-    if (registro) { pintarYo(null); return registro === 'quien' ? verQuien(l) : pantalla('foto'); }
-    pintarYo(l);
+    if (registro) { pintarYo(false); return pantalla(registro); }
+    pintarYo(true);
+    $('esperaP').textContent = yo ? 'Ya estás en el juego. En cuanto salga la pregunta en la tele, aparece aquí solita.' : 'Deja esta página abierta: en cuanto salga la pregunta en la tele, aparece aquí solita.';
     if (!d || !d.ronda) return pantalla('espera');
     if (!d.abierta) {
       $('cNum').textContent = `Pregunta ${d.num} de ${d.total}`;
@@ -247,51 +263,58 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
     $('estado').innerHTML = (m ? `Votaste por <b>${esc(m)}</b>. Puedes cambiarlo mientras siga abierta.` : 'Toca un nombre para votar.') +
       `<small>${n} ${n === 1 ? 'voto' : 'votos'} hasta ahora</small>`;
   }
-  // la barrita de arriba: quién eres y tu foto (o la invitación a subirla)
-  function pintarYo(l) {
+  // la barrita de arriba: con qué nombre estás y tu foto (o la invitación a registrarte)
+  function pintarYo(ver) {
     const b = $('yo');
-    if (!l) { b.hidden = true; return; }
-    b.hidden = false;
+    b.hidden = !ver || !ultimo;
+    if (b.hidden) return;
     b.innerHTML = yo
-      ? `<span class="mini-cara" style="--t:32px">${cara(yo.nombre, yo.foto, l)}</span><span>Eres <b>${esc(yo.nombre)}</b>${yo.foto ? '' : ' · sin foto'}</span><button type="button" data-yo>${yo.foto ? 'Cambiar foto' : 'Subir foto'}</button>`
-      : `<span>¿Quieres salir en el podio?</span><button type="button" data-yo>Sube tu foto</button>`;
+      ? `<span class="mini-cara" style="--t:32px">${cara(yo.nombre, yo.foto)}</span><span>Eres <b>${esc(yo.nombre)}</b>${yo.foto ? '' : ' · sin foto'}</span><button type="button" data-yo>${yo.foto ? 'Cambiar foto' : 'Subir foto'}</button>`
+      : `<span>¿Juegas tú también?</span><button type="button" data-yo>Regístrate</button>`;
   }
-  $('yo').addEventListener('click', e => { if (e.target.closest('[data-yo]')) { registro = yo ? 'foto' : 'quien'; pedido = true; if (yo) prepararFoto(); pintar(ultimo); } });
+  $('yo').addEventListener('click', e => {
+    if (!e.target.closest('[data-yo]')) return;
+    pedido = true;
+    if (yo) { registro = 'foto'; prepararFoto(); } else { registro = 'quien'; $('quienNombre').value = ''; avisoQuien(''); }
+    pintar(ultimo);
+  });
   $('irVotar').onclick = () => { registro = null; pintar(ultimo); };
 
-  // ---------- ¿Quién eres? ----------
-  function verQuien(l) {
-    const k = (l || []).join('\n');
-    if ($('quienNombres').dataset.k !== k) {
-      $('quienNombres').dataset.k = k;
-      $('quienNombres').innerHTML = (l || []).map((n, i) =>
-        `<button class="nombre" type="button" data-i="${i}"><span class="bola" style="--c:${COLORES[i % COLORES.length]}" aria-hidden="true"></span><span>${esc(n)}</span></button>`).join('');
-    }
-    pantalla('quien');
-  }
-  $('quienNombres').addEventListener('click', e => {
-    const b = e.target.closest('.nombre'), l = lista(ultimo); if (!b || !l) return;
-    const nombre = l[+b.dataset.i];
-    if (!yo || yo.nombre !== nombre) {
-      if (yo) soltando = rpc('quien_soltar', { p_dueno: DUENO }).catch(() => {}); // cambió de nombre: su foto anterior ya no es de nadie
-      yo = { nombre, foto: null }; lsYo.set(yo);
-    }
-    registro = 'foto'; prepararFoto(); pintar(ultimo);
+  // ---------- ¿Cómo te llamas? ----------
+  const avisoQuien = (t, mal) => { $('quienMsg').textContent = t; $('quienMsg').classList.toggle('mal', !!mal); };
+  $('quienNombre').addEventListener('input', () => { pedido = true; });
+  $('quienForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const n = $('quienNombre').value.trim().replace(/\s+/g, ' ');
+    if (!n) return avisoQuien('Escribe tu nombre.', true);
+    if ($('quienEntrar').disabled) return;
+    $('quienEntrar').disabled = true; avisoQuien('Entrando…');
+    try {
+      const nombre = await rpc('quien_registrar', { p_dueno: DUENO, p_nombre: n });
+      yo = { nombre, foto: yo ? yo.foto : null, desde: Date.now() }; lsYo.set(yo); lsSaltado.set(null);
+      avisoQuien(''); $('quienNombre').blur();
+      registro = 'foto'; pedido = true; prepararFoto();
+      pintar(ultimo);
+    } catch (e) {
+      avisoQuien(e.message === 'ocupado' ? `Ya hay alguien registrado como «${n}». Si eres otra persona, agrega tu apellido o una inicial.`
+        : e.message === 'lleno' ? 'Ya se registraron 60 personas, el máximo.'
+        : e.message === 'nombre' ? 'Escribe tu nombre (máximo 40 letras).'
+        : e.message === 'cerrado' ? 'El registro abre cuando prendan la tele del juego. Intenta otra vez en un ratito.'
+        : 'No se pudo registrar. Revisa el internet y vuelve a intentar.', true);
+    } finally { $('quienEntrar').disabled = false; }
   });
-  $('quienSaltar').onclick = () => { lsSaltado.set(true); registro = null; pintar(ultimo); };
+  $('quienSaltar').onclick = () => { if (!yo) lsSaltado.set(true); registro = null; pintar(ultimo); };
 
   // ---------- tu foto ----------
   let pendiente = null; // la foto ya recortada que todavía no se sube
-  let soltando = null;  // quitar la foto del nombre anterior: subir la nueva espera a que termine
   function prepararFoto(msg) {
     pendiente = null;
-    $('fotoHola').textContent = `Hola, ${yo.nombre}`;
-    $('fotoOtro').textContent = `No soy ${yo.nombre}`;
-    $('fotoVer').innerHTML = cara(yo.nombre, yo.foto, lista(ultimo));
+    $('fotoHola').textContent = `¡Ya estás en el juego, ${yo.nombre}!`;
+    $('fotoVer').innerHTML = cara(yo.nombre, yo.foto);
     $('fotoElegir').textContent = yo.foto ? 'Tomar o elegir otra' : 'Tomar o elegir foto';
     $('fotoElegir').classList.remove('suave'); $('fotoUsar').hidden = true;
     $('fotoQuitar').hidden = !yo.foto;
-    mensaje(msg || (yo.foto ? 'Esta es tu foto para el podio.' : 'Una selfie donde se te vea la cara.'));
+    mensaje(msg || (yo.foto ? 'Esta es tu foto para el podio.' : 'Opcional: una selfie donde se te vea la cara.'));
   }
   const mensaje = (t, mal) => { $('fotoMsg').textContent = t; $('fotoMsg').classList.toggle('mal', !!mal); };
   // recorta cuadrada (un poco hacia arriba, donde suele estar la cara) y la comprime a JPEG chiquito
@@ -317,41 +340,40 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
       mensaje('¿Así te gusta?');
     } catch { pendiente = null; mensaje('No se pudo leer esa foto. Prueba con otra.', true); }
   });
-  // mientras sube o quita, no se puede cambiar de nombre ni salir (si no, la foto quedaría con el nombre equivocado)
+  // mientras sube o quita, no se puede cambiar de nombre ni salir
   const quieto = si => { for (const id of ['fotoUsar', 'fotoQuitar', 'fotoOtro', 'fotoSaltar']) $(id).disabled = si; $('archivo').disabled = si; };
+  const sinRegistro = () => { yo = null; lsYo.set(null); registro = 'quien'; $('quienNombre').value = ''; avisoQuien('Tu registro ya no está. Escribe tu nombre otra vez.', true); pintar(ultimo); };
   $('fotoUsar').onclick = async () => {
     const n = yo && yo.nombre, f = pendiente;
     if (!n || !f || $('fotoUsar').disabled) return;
     quieto(true); mensaje('Subiendo…');
     try {
-      await soltando;
-      await rpc('quien_subir', { p_nombre: n, p_dueno: DUENO, p_foto: f }, 20000);
-      yo = { nombre: n, foto: f }; lsYo.set(yo); lsSaltado.set(null);
+      await rpc('quien_subir', { p_dueno: DUENO, p_foto: f }, 20000);
+      yo = { ...yo, foto: f }; lsYo.set(yo);
       prepararFoto('¡Listo! Si te votan, sales en el podio.');
       setTimeout(() => { if (registro === 'foto') { registro = null; pintar(ultimo); } }, 1600);
     } catch (e) {
-      if (e.message === 'ocupado') mensaje(`${n} ya tiene foto desde otro celular. Si de verdad eres tú, pídele a quien organiza que la quite.`, true);
-      else if (e.message === 'nombre') { yo = null; lsYo.set(null); registro = 'quien'; pintar(ultimo); }
+      if (e.message === 'registro') sinRegistro();
       else mensaje('No se pudo subir. Revisa el internet y vuelve a intentar.', true);
     } finally { quieto(false); }
   };
   $('fotoQuitar').onclick = async () => {
-    const n = yo && yo.nombre; if (!n) return;
+    if (!yo) return;
     quieto(true);
-    try { await rpc('quien_soltar', { p_dueno: DUENO }); yo = { nombre: n, foto: null }; lsYo.set(yo); prepararFoto('Listo, quitamos tu foto.'); }
+    try { await rpc('quien_soltar', { p_dueno: DUENO }); yo = { ...yo, foto: null }; lsYo.set(yo); prepararFoto('Listo, quitamos tu foto.'); }
     catch { mensaje('No se pudo quitar. Revisa el internet.', true); }
     finally { quieto(false); }
   };
-  $('fotoOtro').onclick = () => { registro = 'quien'; pedido = true; pintar(ultimo); };
-  $('fotoSaltar').onclick = () => { if (!yo || !yo.foto) lsSaltado.set(true); registro = null; pintar(ultimo); };
+  $('fotoOtro').onclick = () => { registro = 'quien'; pedido = true; $('quienNombre').value = yo ? yo.nombre : ''; avisoQuien(''); pintar(ultimo); };
+  $('fotoSaltar').onclick = () => { registro = null; pintar(ultimo); };
 
   async function refrescar() {
     if (document.hidden || pidiendo) return;
     pidiendo = true;
     try {
-      const d = await rpc('quien_ver');
+      const t = Date.now(), d = await rpc('quien_ver');
       fallas = 0; $('red').hidden = true;
-      if (!enviando) pintar(d);
+      if (!enviando) { preguntaEn = t; pintar(d); }
     } catch { if (++fallas >= 2) $('red').hidden = false; }
     pidiendo = false;
   }

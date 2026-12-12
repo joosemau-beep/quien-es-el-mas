@@ -84,18 +84,35 @@
 .etiquetas .salto b{color:var(--suave);font-weight:600;font-style:italic;font-size:20px}
 .aviso{position:fixed;z-index:30;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--papel);color:var(--tinta);font-weight:600;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 16px 30px rgb(0 0 0/.45)}
 .aviso button{border:0;border-radius:10px;background:var(--arandano);color:#fff;font-weight:700;padding:8px 14px}
-/* fotos en preparar */
-.fotos{margin-top:22px;text-align:left}
-.fotos .nota{margin:6px 0 12px;font-size:15px;color:var(--suave)}
-.caras{display:flex;flex-wrap:wrap;gap:14px 10px}
-.cara{position:relative;display:grid;justify-items:center;gap:4px;width:84px;padding:0;border:0;background:none;color:var(--tinta);font-size:13px;font-weight:700;cursor:default}
-.cara .circ{position:relative;width:62px;height:62px;border-radius:50%;overflow:hidden;opacity:.4;box-shadow:0 0 0 3px var(--raya)}
-.cara.con{cursor:pointer}.cara.con .circ{opacity:1;box-shadow:0 0 0 3px var(--c),0 6px 12px rgb(0 0 0/.25)}
+/* registro en preparar: el QR y los que ya se registraron, en vivo */
+.registro{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:clamp(14px,3vh,30px);text-align:left}
+#prep .centro{padding-top:clamp(16px,3.5vh,48px)}
+#prep h1{font-size:clamp(40px,min(6vw,9vh),76px)}
+#prep .lead{max-width:46em}
+.registro .etiqueta{width:min(24vw,40vh);margin:4vh 0 0 8px;padding:4.5vh 1.6vw 2.2vh;transform:rotate(-2deg)}
+.registro .etiqueta small{font-size:min(1vw,1.7vh)}
+.jugadores{min-height:min(40vh,420px)}
+.lado .acciones{margin-top:16px}.lado .error{margin-top:8px;text-align:center}
+.jugadores .caras{flex:1;align-content:flex-start;margin-top:14px}
+.vacio{margin:auto;padding:30px 10px;text-align:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:20px;color:var(--suave)}
+.agregar{display:flex;gap:8px;margin-top:14px}
+.agregar input{flex:1;min-width:0;font:16px Figtree,system-ui,sans-serif;padding:10px 12px;border:0;border-radius:10px;color:var(--tinta);background:#fffdf8;box-shadow:inset 0 0 0 1.5px var(--raya)}
+.agregar input:focus{outline:none;box-shadow:inset 0 0 0 2px var(--c)}
+.agregar button{border:0;border-radius:10px;background:var(--arandano);color:#fff;font-weight:700;padding:0 16px}
+.jugadores .mini{justify-content:space-between;align-items:baseline}
+.jugadores .nota{font-size:14px;color:var(--suave)}
+.preguntas{margin-top:30px;text-align:left}
+.preguntas textarea{min-height:240px}
+.caras{display:flex;flex-wrap:wrap;gap:16px 10px}
+.cara{position:relative;display:grid;justify-items:center;gap:5px;width:92px;padding:0;border:0;background:none;color:var(--tinta);font-size:14px;font-weight:700;cursor:pointer}
+.cara .circ{position:relative;width:70px;height:70px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--c),0 6px 12px rgb(0 0 0/.25)}
+.cara.llega{animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
 .cara .circ img{width:100%;height:100%;object-fit:cover;display:block}
 .cara .cn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cara.seguro .circ::after{content:'¿Quitar?';position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:rgb(184 33 47/.88);color:#fff;font-size:12px}
 .ini{display:grid;place-items:center;width:100%;height:100%;font-family:Fraunces,Georgia,serif;font-weight:750;color:var(--tinta);background:radial-gradient(circle at 34% 30%,#ffffff90 0 8%,#fff0 30%),var(--c,var(--oro))}
-.cara .ini{font-size:26px}
+.cara .ini{font-size:30px}
+@media(max-height:780px){.caras{gap:10px 8px}.cara{width:78px}.cara .circ{width:58px;height:58px}.cara .ini{font-size:25px}}
 /* podio del top 3: cajas de regalo de pedestal y la foto dentro de una esfera */
 .columnas{container-type:size}
 .podio{--h:min(calc((100cqh - 1vh) / 1.12),calc(100cqw * .94 / (.46 + (var(--n) - 1) * .42)));width:100%;height:100%;clip-path:inset(-100vh -50vw 0 -50vw);display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--h)*.06)}
@@ -138,7 +155,7 @@
 .etiquetas .av+.av{margin-left:-16px}
 .etiquetas .av img{width:100%;height:100%;object-fit:cover;display:block}
 .etiquetas .av .ini{font-size:26px}
-@media(max-width:800px){.dos{grid-template-columns:1fr}.tarjeta textarea{min-height:200px}}
+@media(max-width:800px){.registro{grid-template-columns:1fr}.registro .etiqueta{justify-self:center}.tarjeta textarea{min-height:200px}}
 </style>
 </head>
 <body>
@@ -157,26 +174,26 @@
 <section class="pant" id="prep" hidden><div class="centro">
   <p class="antes">Juego de votos de la posada</p>
   <h1>¿Quién es el más…?</h1>
-  <p class="lead">Pon quiénes juegan y las preguntas. Todos votan desde su celular con el QR; los votos son secretos y aquí solo salen los totales.</p>
-  <div class="dos">
-    <label class="tarjeta" style="--c:var(--arandano)"><span class="tt">Quiénes juegan <em id="cuantosN"></em></span>
-      <textarea id="tNombres" spellcheck="false" placeholder="Un nombre por renglón&#10;Ana&#10;Beto&#10;Caro"></textarea></label>
-    <div class="tarjeta" style="--c:var(--oro)"><label class="tt" for="tCats">Las preguntas <em id="cuantasC"></em></label>
-      <textarea id="tCats" spellcheck="false" placeholder="Una pregunta por renglón"></textarea>
-      <span class="mini"><button id="revolver" type="button">Revolver el orden</button><button id="ejemplo" type="button">Volver a las originales</button></span></div>
+  <p class="lead">Escaneen el QR y escriban su nombre: juegan los que se registren. Los votos son secretos.</p>
+  <div class="registro">
+    <aside class="etiqueta"><img src="qr.svg" alt="QR para registrarse desde el celular"><p>Regístrate</p><small>joosemau-beep.github.io/quien-es-el-mas</small></aside>
+    <div class="lado"><div class="tarjeta jugadores" style="--c:var(--arandano)">
+      <span class="tt">Quiénes juegan <em id="cuantosN"></em></span>
+      <div class="caras" id="caras" aria-live="polite"></div>
+      <form class="agregar" id="agregarForm" autocomplete="off"><input id="agregarN" maxlength="40" placeholder="Agregar a alguien sin celular" aria-label="Nombre de alguien sin celular"><button type="submit">Agregar</button></form>
+      <span class="mini"><span class="nota">Toca a alguien dos veces para quitarlo.</span><button id="borrarReg" type="button">Borrar el registro</button></span>
+    </div>
+      <div class="acciones">
+        <button class="boton" id="empezar">Empezar</button>
+        <button class="boton" id="seguir" hidden></button>
+        <button class="boton suave" id="nueva" hidden>Empezar de nuevo</button>
+      </div>
+      <p class="error" id="prepError" role="alert"></p>
+    </div>
   </div>
-  <div class="tarjeta fotos" style="--c:#45b37e">
-    <span class="tt">Fotos para el podio <em id="cuantasF"></em></span>
-    <p class="nota" id="pub">Al entrar al link, cada quien elige su nombre y se toma una foto. Solo se ven en esta tele. Toca una dos veces para quitarla.</p>
-    <div class="caras" id="caras"></div>
-    <span class="mini"><button id="borrarFotos" type="button">Borrar todas las fotos</button></span>
-  </div>
-  <p class="error" id="prepError" role="alert"></p>
-  <div class="acciones">
-    <button class="boton" id="empezar">Empezar</button>
-    <button class="boton" id="seguir" hidden></button>
-    <button class="boton suave" id="nueva" hidden>Empezar de nuevo</button>
-  </div>
+  <div class="tarjeta preguntas" style="--c:var(--oro)"><label class="tt" for="tCats">Las preguntas <em id="cuantasC"></em></label>
+    <textarea id="tCats" spellcheck="false" placeholder="Una pregunta por renglón"></textarea>
+    <span class="mini"><button id="revolver" type="button">Revolver el orden</button><button id="ejemplo" type="button">Volver a las originales</button></span></div>
   <p class="llave" id="llaveOk"></p>
 </div></section>
 
@@ -187,7 +204,7 @@
     <div><div class="cuenta"><b id="vVotos">0</b><span id="vVotosT">votos</span></div></div>
     <div class="bolitas" id="vBolas" aria-hidden="true"></div>
   </div>
-  <aside class="etiqueta"><img src="qr.svg" alt="QR para votar desde el celular"><p>Escanea y vota</p><small>joosemau-beep.github.io/quien-es-el-mas</small></aside>
+  <aside class="etiqueta"><img src="qr.svg" alt="QR para votar desde el celular"><p>Escanea y juega</p><small>joosemau-beep.github.io/quien-es-el-mas</small></aside>
   <footer class="pie">
     <button class="liga" data-pc>Pantalla completa</button>
     <button class="liga" data-ajustes>Nombres y preguntas</button>
@@ -214,7 +231,7 @@
   <p class="lead" id="estrellaNoche"></p>
   <div class="etiquetas" id="resumen"></div>
   <div class="acciones"><button class="boton" id="otra">Jugar otra vez</button></div>
-  <p class="llave"><button class="liga" id="borrarFotosFin" type="button">Ya acabamos: borrar las fotos de la nube</button></p>
+  <p class="llave"><button class="liga" id="borrarFotosFin" type="button">Ya acabamos: borrar el registro y las fotos</button></p>
 </div></section>
 
 <div class="aviso" id="falla" role="alert" hidden><span id="fallaT"></span><button id="fallaB">Reintentar</button></div>
@@ -266,11 +283,12 @@
   const pantalla = id => {
     for (const s of ['aviso', 'prep', 'votar', 'ver', 'fin']) $(s).hidden = s !== id;
     if (id !== 'votar') parar();
-    if (id !== 'prep') clearInterval(relojFotos);
+    if (id !== 'prep') clearInterval(relojReg);
   };
   const aviso = (t, p, reintento) => { $('avisoT').textContent = t; $('avisoP').textContent = p; $('reintentar').hidden = !reintento; pantalla('aviso'); };
   const guardar = () => lsP.set(P);
-  const color = nombre => COLORES[Math.max(0, (P ? P.nombres : leerNombres()).indexOf(nombre)) % COLORES.length];
+  const color = nombre => { let i = P ? P.nombres.indexOf(nombre) : -1; if (i < 0) i = registrados.indexOf(nombre); return COLORES[Math.max(0, i) % COLORES.length]; };
+  let registrados = []; // los que se registraron desde su celular (o agregó la tele), en orden de llegada
 
   // ---------- fotos: las suben los celulares; solo esta tele las ve, con la llave ----------
   const fotos = new Map();  // nombre → {t, foto}
@@ -280,9 +298,9 @@
     let marcas;
     try { marcas = await rpc('quien_fotos', { p_clave: CLAVE }) || {}; } catch { return false; }
     let cambio = false;
-    for (const n of [...fotos.keys()]) if (!(n in marcas)) { fotos.delete(n); cambio = true; }
+    for (const n of [...fotos.keys()]) if (!Object.hasOwn(marcas, n)) { fotos.delete(n); cambio = true; }
     for (const n of nombres) {
-      if (!(n in marcas) || fotos.get(n)?.t === marcas[n]) continue;
+      if (!Object.hasOwn(marcas, n) || fotos.get(n)?.t === marcas[n]) continue;
       try {
         const f = await rpc('quien_foto', { p_clave: CLAVE, p_nombre: n });
         if (typeof f === 'string' && (f.startsWith('data:image/jpeg;base64,') || DEMO)) { fotos.set(n, { t: marcas[n], foto: f }); cambio = true; }
@@ -307,8 +325,10 @@
     return d;
   }
   const falsa = (() => {
-    let s = { ronda: null }, meta = 0, reloj = null, lista = null;
-    const quitadas = new Set();
+    let s = { ronda: null }, meta = 0, reloj = null, llegada = null;
+    let reg = [], llegan = [...DEMO_NOMBRES], t = 1;
+    const falla = m => { const e = new Error(m); e.status = 400; throw e; };
+    const alta = (n, foto) => { if (reg.some(x => x.n.toLowerCase() === n.toLowerCase())) falla('ocupado'); reg.push({ n, foto, t: t++ }); return n; };
     // monitos con gorro de Santa, distintos por nombre (cada cuarto nombre "no subió foto", para ver las iniciales)
     const monito = nombre => {
       let h = 7; for (const ch of nombre) h = (h * 31 + ch.codePointAt(0)) >>> 0;
@@ -326,22 +346,25 @@
     };
     return async (fn, b) => {
       await new Promise(r => setTimeout(r, 150));
-      if (fn === 'quien_llave') return true;
-      if (fn === 'quien_publicar') { lista = b.p_nombres; return null; }
-      if (fn === 'quien_fotos') { const r = {}; (lista || []).forEach((n, k) => { if (k % 4 !== 3 && !quitadas.has(n)) r[n] = 1; }); return r; }
+      if (fn === 'quien_llave') {
+        // se van registrando solos, uno cada ~1 s (cada cuarto "no sube foto", para ver las iniciales)
+        llegada ??= setInterval(() => { if (!llegan.length) return clearInterval(llegada); const n = llegan.shift(); if (!reg.some(x => x.n.toLowerCase() === n.toLowerCase())) alta(n, reg.length % 4 !== 3); }, 1100);
+        return true;
+      }
+      if (fn === 'quien_fotos') { const r = {}; reg.forEach(x => { if (x.foto) r[x.n] = x.t; }); return r; }
       if (fn === 'quien_foto') return monito(b.p_nombre);
-      if (fn === 'quien_quitar') { quitadas.add(b.p_nombre); return null; }
-      if (fn === 'quien_borrar_fotos') { (lista || []).forEach(n => quitadas.add(n)); return null; }
+      if (fn === 'quien_quitar') { reg = reg.filter(x => x.n !== b.p_nombre); return null; }
+      if (fn === 'quien_agregar') { const n = String(b.p_nombre || '').trim().replace(/\s+/g, ' '); if (!n || n.length > 40) falla('nombre'); return alta(n, false); }
+      if (fn === 'quien_borrar_registro') { reg = []; llegan = []; return null; }
       if (fn === 'quien_abrir') {
         clearInterval(reloj);
-        lista = b.p_nombres;
         s = { ronda: 'demo-' + Date.now(), num: b.p_num, total: b.p_total, categoria: b.p_categoria, nombres: b.p_nombres, abierta: true, votos: 0, resultado: null };
         meta = Math.max(2, b.p_nombres.length - Math.floor(Math.random() * 3));
         reloj = setInterval(() => { if (s.votos < meta && Math.random() < .55) s.votos++; }, 650);
         return s.ronda;
       }
       if (fn === 'quien_cerrar') { clearInterval(reloj); if (s.ronda === b.p_ronda && s.abierta) { s.abierta = false; s.resultado = repartir(s.nombres, s.votos); } return null; }
-      if (fn === 'quien_ver') return { ...s };
+      if (fn === 'quien_ver') return { ...s, lista: reg.length ? reg.map(x => x.n) : null };
     };
   })();
 
@@ -355,16 +378,13 @@
     P = lsP.get();
     if (P && !(P.nombres && P.cats && P.hist)) P = null;
     verPrep();
-    publicar(0);
   }
 
   // ---------- preparar ----------
-  const leerNombres = () => $('tNombres').value.split(/[\n,]/).map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
   const leerCats = () => $('tCats').value.split('\n').map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean);
   function verPrep() {
     turno++;
     const prep = lsPrep.get();
-    $('tNombres').value = prep ? prep.nombres : (P ? P.nombres.join('\n') : DEMO ? DEMO_NOMBRES.join('\n') : '');
     $('tCats').value = prep && prep.tocadas ? prep.cats : (P ? P.cats.join('\n') : PREGUNTAS.join('\n'));
     contar();
     $('empezar').hidden = !!P; $('seguir').hidden = !P; $('nueva').hidden = !P;
@@ -372,91 +392,98 @@
     if (P) $('seguir').textContent = P.fase === 'fin' ? 'Ver el resumen' : `Seguir · pregunta ${Math.min(P.i + 1, P.cats.length)} de ${P.cats.length}`;
     $('prepError').textContent = '';
     pantalla('prep');
-    pintarCaras(true);
-    clearInterval(relojFotos); relojFotos = setInterval(() => pintarCaras(true), 8000);
+    pintarJugadores();
+    refrescarReg();
+    clearInterval(relojReg); relojReg = setInterval(refrescarReg, 2500);
   }
-  // la tarjeta de fotos: quién ya subió la suya; tocar una (dos veces) la quita
-  let relojFotos = null, trayendo = false, pintadas = '';
-  async function pintarCaras(traer) {
-    if (traer) { if (trayendo) return; trayendo = true; await traerFotos(leerNombres()); trayendo = false; }
+  // los registrados, en vivo: llegan solos desde los celulares; tocar a alguien dos veces lo quita
+  let relojReg = null, trayendo = null, pintadas = '', vistos = null, cargadoReg = false;
+  function refrescarReg() {
+    return trayendo ??= (async () => {
+      try { const d = await rpc('quien_ver'); registrados = d.lista || []; cargadoReg = true; pintarJugadores(); await traerFotos(registrados); } catch {}
+      trayendo = null;
+      pintarJugadores();
+    })();
+  }
+  function pintarJugadores() {
+    contar();
     if ($('prep').hidden) return;
-    const nombres = leerNombres(), seguro = $('caras').querySelector('.seguro')?.dataset.n;
-    const k = nombres.map(n => n + ':' + (fotos.get(n)?.t ?? '') + ':' + color(n)).join('\n') + '|' + seguro;
+    const seguro = $('caras').querySelector('.seguro')?.dataset.n;
+    const k = cargadoReg + registrados.map(n => n + ':' + (fotos.get(n)?.t ?? '')).join('\n') + '|' + seguro;
     if (k === pintadas) return;
     pintadas = k;
-    const con = nombres.filter(n => fotos.has(n)).length;
-    $('cuantasF').textContent = nombres.length ? `${con} de ${nombres.length}` : '';
-    $('caras').innerHTML = nombres.map(n => fotos.has(n)
-      ? `<button type="button" class="cara con${n === seguro ? ' seguro' : ''}" data-n="${esc(n)}" style="--c:${color(n)}" title="Quitar la foto de ${esc(n)}"><span class="circ">${cara(n)}</span><span class="cn">${esc(n)}</span></button>`
-      : `<span class="cara" style="--c:${color(n)}"><span class="circ">${cara(n)}</span><span class="cn">${esc(n)}</span></span>`).join('');
+    if (!cargadoReg) return $('caras').innerHTML = '<p class="vacio">Buscando a los registrados…</p>';
+    const antes = vistos; vistos = new Set(registrados); // los que van llegando entran con un saltito
+    $('caras').innerHTML = registrados.length ? registrados.map(n =>
+      `<button type="button" class="cara${n === seguro ? ' seguro' : ''}${antes && !antes.has(n) ? ' llega' : ''}" data-n="${esc(n)}" style="--c:${color(n)}" title="Quitar a ${esc(n)}"><span class="circ">${cara(n)}</span><span class="cn">${esc(n)}</span></button>`).join('')
+      : '<p class="vacio">Todavía nadie. Escaneen el QR con la cámara del celular.</p>';
   }
   $('caras').addEventListener('click', async e => {
-    const b = e.target.closest('.cara.con'); if (!b) return;
+    const b = e.target.closest('.cara'); if (!b) return;
     if (!b.classList.contains('seguro')) { $('caras').querySelectorAll('.seguro').forEach(x => x.classList.remove('seguro')); b.classList.add('seguro'); return; }
     b.classList.remove('seguro');
-    try { await rpc('quien_quitar', { p_clave: CLAVE, p_nombre: b.dataset.n }); fotos.delete(b.dataset.n); $('prepError').textContent = ''; }
-    catch { $('prepError').textContent = 'No se pudo quitar la foto. Revisa el internet.'; }
-    pintarCaras(false);
+    try { await rpc('quien_quitar', { p_clave: CLAVE, p_nombre: b.dataset.n }); registrados = registrados.filter(n => n !== b.dataset.n); fotos.delete(b.dataset.n); $('prepError').textContent = ''; }
+    catch { $('prepError').textContent = 'No se pudo quitar. Revisa el internet.'; }
+    pintarJugadores(); refrescarReg();
   });
-  // al terminar la posada: borra todas las fotos (y la lista) de la nube; dos toques
-  for (const id of ['borrarFotos', 'borrarFotosFin']) $(id).onclick = async () => {
+  $('agregarForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const n = $('agregarN').value.trim(); if (!n) return;
+    try { await rpc('quien_agregar', { p_clave: CLAVE, p_nombre: n }); $('agregarN').value = ''; $('prepError').textContent = ''; }
+    catch (e) { $('prepError').textContent = e.message === 'ocupado' ? `Ya hay alguien registrado como «${n}».` : e.message === 'lleno' ? 'Ya hay 60 registrados, el máximo.' : e.message === 'nombre' ? 'Ese nombre no sirve (máximo 40 letras).' : 'No se pudo agregar. Revisa el internet.'; }
+    refrescarReg();
+  });
+  // al terminar la posada: borra el registro y las fotos de la nube; dos toques
+  for (const id of ['borrarReg', 'borrarFotosFin']) $(id).onclick = async () => {
     const b = $(id);
-    if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.dataset.antes = b.textContent; b.textContent = '¿Seguro? Toca otra vez para borrarlas'; return; }
+    if (!b.dataset.seguro) {
+      b.dataset.seguro = '1'; b.dataset.antes = b.textContent; b.textContent = '¿Seguro? Se borran todos los registrados y sus fotos. Toca otra vez';
+      clearTimeout(b.desarma); b.desarma = setTimeout(() => { if (b.dataset.seguro) { delete b.dataset.seguro; b.textContent = b.dataset.antes; } }, 5000);
+      return;
+    }
+    clearTimeout(b.desarma);
     delete b.dataset.seguro;
-    try { await rpc('quien_borrar_fotos', { p_clave: CLAVE }); fotos.clear(); b.textContent = 'Listo, ya no hay fotos en la nube'; pintadas = ''; pintarCaras(false); if (!$('fin').hidden) verFin(false); }
+    try { await rpc('quien_borrar_registro', { p_clave: CLAVE }); registrados = []; fotos.clear(); b.textContent = 'Listo, la nube quedó limpia'; pintadas = ''; pintarJugadores(); if (!$('fin').hidden) verFin(false); }
     catch { b.textContent = 'No se pudo borrar. Revisa el internet.'; }
     setTimeout(() => { b.textContent = b.dataset.antes; }, 4000);
   };
-  // los celulares necesitan la lista para que cada quien elija su nombre antes de la primera pregunta
-  let relojPub = null;
-  const publicar = (ms = 900) => {
-    clearTimeout(relojPub);
-    relojPub = setTimeout(async () => {
-      const nombres = leerNombres();
-      if (revisar(nombres, ['x'])) return; // todavía incompletos o repetidos
-      try { await rpc('quien_publicar', { p_clave: CLAVE, p_nombres: nombres }); } catch {}
-      pintarCaras(true);
-    }, ms);
-  };
   function contar() {
-    const n = leerNombres().length, c = leerCats().length;
-    $('cuantosN').textContent = n ? `${n} ${n === 1 ? 'nombre' : 'nombres'}` : '';
+    const n = registrados.length, c = leerCats().length;
+    $('cuantosN').textContent = n ? `${n} ${n === 1 ? 'registrado' : 'registrados'}` : '';
     $('cuantasC').textContent = c ? `${c} ${c === 1 ? 'pregunta' : 'preguntas'}` : '';
   }
   function revisar(nombres, cats) {
-    if (nombres.length < 2) return 'Pon al menos dos nombres, uno por renglón.';
-    if (nombres.length > 60) return 'Caben máximo 60 nombres.';
-    const largo = nombres.find(n => n.length > 40); if (largo) return `«${largo.slice(0, 40)}…» es muy largo; máximo 40 letras por nombre.`;
-    const vistos = new Set();
-    for (const n of nombres) { const k = n.toLocaleLowerCase('es'); if (vistos.has(k)) return `«${n}» está repetido. Si son dos personas, agrégale la inicial del apellido.`; vistos.add(k); }
+    if (!nombres) {} // a media partida: los jugadores de la pregunta en curso no se tocan
+    else if (nombres.length < 2) return 'Faltan jugadores: se necesitan al menos 2 registrados. Que escaneen el QR (o agrégalos a mano).';
+    else if (nombres.length > 60) return 'Caben máximo 60 jugadores.';
     if (!cats.length) return 'Pon al menos una pregunta.';
     if (cats.length > 100) return 'Caben máximo 100 preguntas.';
     const larga = cats.find(c => c.length > 200); if (larga) return `Una pregunta es muy larga (máximo 200 letras): «${larga.slice(0, 50)}…»`;
     return '';
   }
-  function tomarPrep() {
-    const nombres = leerNombres(), cats = leerCats(), e = revisar(nombres, cats);
+  // toma los registrados recién pedidos a la nube y las preguntas
+  async function tomarPrep() {
+    try { const d = await rpc('quien_ver'); registrados = d.lista || []; cargadoReg = true; pintarJugadores(); }
+    catch { $('prepError').textContent = 'No hay conexión con la nube. Revisa el internet.'; return null; }
+    const nombres = [...registrados], cats = leerCats(), e = revisar(nombres, cats);
     $('prepError').textContent = e;
     return e ? null : { nombres, cats };
   }
-  const guardarPrep = tocadas => {
-    contar();
-    lsPrep.set({ nombres: $('tNombres').value, cats: $('tCats').value, tocadas: tocadas ?? !!lsPrep.get()?.tocadas });
-  };
-  $('tNombres').addEventListener('input', () => { guardarPrep(); pintarCaras(false); });
-  $('tNombres').addEventListener('change', () => publicar(0)); // al salir del cuadro: nada de nombres a medio escribir
+  const guardarPrep = tocadas => { contar(); lsPrep.set({ cats: $('tCats').value, tocadas: tocadas ?? !!lsPrep.get()?.tocadas }); };
   $('tCats').addEventListener('input', () => guardarPrep(true));
   $('revolver').onclick = () => { $('tCats').value = revolver(leerCats()).join('\n'); guardarPrep(true); };
   $('ejemplo').onclick = () => { $('tCats').value = PREGUNTAS.join('\n'); guardarPrep(false); };
-  $('empezar').onclick = () => {
-    const t = tomarPrep(); if (!t) return;
+  $('empezar').onclick = async () => {
+    const t = await tomarPrep(); if (!t || P || $('prep').hidden) return;
     P = { ...t, i: 0, ronda: null, fase: 'votar', hist: [] };
     guardar(); abrir();
   };
   $('seguir').onclick = async () => {
-    const t = tomarPrep(); if (!t) return;
-    const igual = t.nombres.join('\n') === P.nombres.join('\n') && t.cats[P.i] === P.cats[P.i];
-    P.nombres = t.nombres; P.cats = t.cats;
+    if (!P) return;
+    const cats = leerCats(), e = revisar(null, cats);
+    $('prepError').textContent = e; if (e) return;
+    const igual = cats[P.i] === P.cats[P.i];
+    P.cats = cats;
     if (P.i >= P.cats.length) P.fase = 'fin';
     guardar();
     if (P.fase === 'fin') return verFin();
@@ -493,6 +520,7 @@
     $('falla').hidden = true;
     const t = turno;
     try {
+      try { const d = await rpc('quien_ver'); if (d.lista && d.lista.length >= 2 && d.lista.length <= 60) P.nombres = d.lista; } catch {} // los que llegaron tarde entran desde aquí
       const ronda = await rpc('quien_abrir', { p_clave: CLAVE, p_categoria: P.cats[i], p_nombres: P.nombres, p_num: i + 1, p_total: P.cats.length });
       P.i = i; P.ronda = ronda; P.fase = 'votar'; guardar();
       if (t === turno) verVotar({ ronda, votos: 0, abierta: true });
@@ -688,7 +716,7 @@
       const f = Object.entries(h.res).filter(([, n]) => n > 0), max = Math.max(0, ...f.map(x => x[1]));
       return f.filter(x => x[1] === max).map(x => x[0]);
     });
-    const veces = {};
+    const veces = Object.create(null);
     ganadores.flat().forEach(n => veces[n] = (veces[n] || 0) + 1);
     const top = Math.max(0, ...Object.values(veces)), estrellas = Object.keys(veces).filter(n => veces[n] === top);
     $('estrellaNoche').innerHTML = !top ? 'No se votó en ninguna pregunta.' :
