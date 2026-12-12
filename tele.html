@@ -73,6 +73,8 @@
 .col.ganador .bola{box-shadow:0 0 calc(var(--b)*.5) color-mix(in oklab,var(--c),#0000 40%)}
 .nadie{align-self:center;font-family:Fraunces,Georgia,serif;font-style:italic;font-size:min(3vw,5vh);color:#cfd8d2}
 .gana{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;font-size:min(4.2vw,7vh);line-height:1.05;color:var(--oro);animation:pop .5s cubic-bezier(.3,1.5,.5,1) both}
+.gana{min-width:0}.gana.largo{font-size:min(2.7vw,4.6vh)}
+.pie .liga,.pie .boton{white-space:nowrap;flex:none}
 .gana small{display:block;font-family:Figtree,sans-serif;font-weight:600;font-size:min(1.7vw,2.8vh);color:#dfe6e1;margin-top:.4vh}
 /* final */
 .etiquetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:34px;text-align:left}
@@ -82,6 +84,60 @@
 .etiquetas .salto b{color:var(--suave);font-weight:600;font-style:italic;font-size:20px}
 .aviso{position:fixed;z-index:30;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:var(--papel);color:var(--tinta);font-weight:600;padding:10px 12px 10px 18px;border-radius:14px;box-shadow:0 16px 30px rgb(0 0 0/.45)}
 .aviso button{border:0;border-radius:10px;background:var(--arandano);color:#fff;font-weight:700;padding:8px 14px}
+/* fotos en preparar */
+.fotos{margin-top:22px;text-align:left}
+.fotos .nota{margin:6px 0 12px;font-size:15px;color:var(--suave)}
+.caras{display:flex;flex-wrap:wrap;gap:14px 10px}
+.cara{position:relative;display:grid;justify-items:center;gap:4px;width:84px;padding:0;border:0;background:none;color:var(--tinta);font-size:13px;font-weight:700;cursor:default}
+.cara .circ{position:relative;width:62px;height:62px;border-radius:50%;overflow:hidden;opacity:.4;box-shadow:0 0 0 3px var(--raya)}
+.cara.con{cursor:pointer}.cara.con .circ{opacity:1;box-shadow:0 0 0 3px var(--c),0 6px 12px rgb(0 0 0/.25)}
+.cara .circ img{width:100%;height:100%;object-fit:cover;display:block}
+.cara .cn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cara.seguro .circ::after{content:'¿Quitar?';position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;background:rgb(184 33 47/.88);color:#fff;font-size:12px}
+.ini{display:grid;place-items:center;width:100%;height:100%;font-family:Fraunces,Georgia,serif;font-weight:750;color:var(--tinta);background:radial-gradient(circle at 34% 30%,#ffffff90 0 8%,#fff0 30%),var(--c,var(--oro))}
+.cara .ini{font-size:26px}
+/* podio del top 3: cajas de regalo de pedestal y la foto dentro de una esfera */
+.columnas{container-type:size}
+.podio{--h:min(calc((100cqh - 1vh) / 1.12),calc(100cqw * .94 / (.46 + (var(--n) - 1) * .42)));width:100%;height:100%;clip-path:inset(-100vh -50vw 0 -50vw);display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--h)*.06)}
+.puesto{display:flex;flex-direction:column;align-items:center;width:calc(var(--h)*.36);--d:.2s}
+.puesto.l0{width:calc(var(--h)*.46);--d:1.6s}.puesto.l1{--d:.9s}
+.esfera{position:relative;width:calc(var(--h)*.28);aspect-ratio:1;margin-top:calc(var(--h)*.04)}
+.l0 .esfera{width:calc(var(--h)*.38)}
+.esfera::before{content:'';position:absolute;z-index:1;left:50%;top:-8%;width:22%;height:12%;transform:translateX(-50%);border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#9c7a2e,#f3d98f,#9c7a2e);box-shadow:0 3px 6px rgb(0 0 0/.3)}
+.esfera::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffffff50 0 9%,#fff0 26%);pointer-events:none}
+.esfera .adentro{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 calc(var(--h)*.012) var(--c),0 18px 30px rgb(0 0 0/.45)}
+.l0 .esfera .adentro{box-shadow:0 0 0 calc(var(--h)*.016) var(--oro),0 0 calc(var(--h)*.12) #e0b04f88}
+.esfera img{width:100%;height:100%;object-fit:cover;display:block}
+.esfera .ini{font-size:calc(var(--h)*.14)}.l0 .esfera .ini{font-size:calc(var(--h)*.19)}
+.puesto .tope{width:calc(var(--h)*.13);height:calc(var(--h)*.13);color:var(--oro);filter:drop-shadow(0 0 14px #e0b04f)}
+.pnom{margin-top:calc(var(--h)*.03);max-width:100%;font-weight:700;font-size:calc(var(--h)*.06);line-height:1.15;text-align:center;text-wrap:balance;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.l0 .pnom{color:var(--oro);font-size:calc(var(--h)*.075)}
+.pvot{margin-bottom:calc(var(--h)*.02);font-size:calc(var(--h)*.04);font-weight:600;color:#cfd8d2}
+.caja{position:relative;width:100%;display:grid;place-items:start center;padding-top:calc(var(--h)*.025);border-radius:10px 10px 0 0;background:var(--env);box-shadow:inset 0 -8px 0 rgb(0 0 0/.15),0 10px 20px rgb(0 0 0/.3);overflow:hidden}
+.caja::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:14%;transform:translateX(-50%);background:var(--lis)}
+.caja b{position:relative;z-index:1;font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:750;font-size:calc(var(--h)*.075);line-height:1.15;color:var(--tinta);background:var(--papel);border-radius:8px;padding:0 .4em;transform:rotate(-4deg);box-shadow:0 4px 8px rgb(0 0 0/.25)}
+.c0{height:calc(var(--h)*.22);--env:repeating-linear-gradient(45deg,#c02533 0 16px,#a91d2a 16px 32px);--lis:#f0c75e}
+.c1{height:calc(var(--h)*.15);--env:radial-gradient(circle,#ffffff30 0 3px,#0000 3.5px) 0 0/24px 24px,#1d6a4e;--lis:#ef5560}
+.c2{height:calc(var(--h)*.1);--env:repeating-linear-gradient(-45deg,#f7f0e1 0 14px,#ebdec3 14px 28px);--lis:#b8212f}
+.podio .caja{animation:sube .6s cubic-bezier(.2,.9,.3,1) var(--d) both}
+.podio .esfera{animation:baja 1s cubic-bezier(.3,1.25,.5,1) calc(var(--d) + .35s) both}
+.podio .pnom,.podio .pvot{animation:aparece .45s ease-out calc(var(--d) + 1s) both}
+.podio .tope{animation:brilla .8s cubic-bezier(.3,1.6,.5,1) calc(var(--d) + 1.2s) both}
+.podio .l0 .esfera .adentro{animation:dorado 1.8s ease-in-out 3.4s infinite}
+@keyframes sube{from{transform:translateY(105%)}}
+@keyframes baja{0%{transform:translateY(-120vh) rotate(-12deg)}70%{transform:translateY(3%) rotate(4deg)}85%{transform:rotate(-2deg)}}
+@keyframes aparece{from{opacity:0;transform:translateY(10px)}}
+@keyframes dorado{50%{box-shadow:0 0 0 calc(var(--h)*.016) var(--oro),0 0 calc(var(--h)*.2) #e0b04fcc}}
+.podio.quieto *{animation:none!important}
+.confeti{position:fixed;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.confeti i{position:absolute;top:-5vh;width:max(8px,.8vw);height:max(14px,1.5vw);border-radius:2px;background:var(--c);animation:confeti var(--t) cubic-bezier(.3,.6,.6,1) var(--d) both}
+@keyframes confeti{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x),115vh) rotate(var(--r))}}
+/* final con foto */
+.etiquetas .avs{float:right;display:flex;margin:-2px -4px 4px 10px}
+.etiquetas .av{width:54px;height:54px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--c,var(--oro)),0 4px 8px rgb(0 0 0/.2)}
+.etiquetas .av+.av{margin-left:-16px}
+.etiquetas .av img{width:100%;height:100%;object-fit:cover;display:block}
+.etiquetas .av .ini{font-size:26px}
 @media(max-width:800px){.dos{grid-template-columns:1fr}.tarjeta textarea{min-height:200px}}
 </style>
 </head>
@@ -108,6 +164,12 @@
     <div class="tarjeta" style="--c:var(--oro)"><label class="tt" for="tCats">Las preguntas <em id="cuantasC"></em></label>
       <textarea id="tCats" spellcheck="false" placeholder="Una pregunta por renglón"></textarea>
       <span class="mini"><button id="revolver" type="button">Revolver el orden</button><button id="ejemplo" type="button">Volver a las originales</button></span></div>
+  </div>
+  <div class="tarjeta fotos" style="--c:#45b37e">
+    <span class="tt">Fotos para el podio <em id="cuantasF"></em></span>
+    <p class="nota" id="pub">Al entrar al link, cada quien elige su nombre y se toma una foto. Solo se ven en esta tele. Toca una dos veces para quitarla.</p>
+    <div class="caras" id="caras"></div>
+    <span class="mini"><button id="borrarFotos" type="button">Borrar todas las fotos</button></span>
   </div>
   <p class="error" id="prepError" role="alert"></p>
   <div class="acciones">
@@ -141,6 +203,7 @@
   <footer class="pie">
     <div class="gana" id="gana" role="status"></div>
     <button class="liga der" data-ajustes>Nombres y preguntas</button>
+    <button class="liga" id="verTodos" hidden>Ver todos los votos</button>
     <button class="boton" id="siguiente" hidden>Siguiente pregunta</button>
   </footer>
 </section>
@@ -151,6 +214,7 @@
   <p class="lead" id="estrellaNoche"></p>
   <div class="etiquetas" id="resumen"></div>
   <div class="acciones"><button class="boton" id="otra">Jugar otra vez</button></div>
+  <p class="llave"><button class="liga" id="borrarFotosFin" type="button">Ya acabamos: borrar las fotos de la nube</button></p>
 </div></section>
 
 <div class="aviso" id="falla" role="alert" hidden><span id="fallaT"></span><button id="fallaB">Reintentar</button></div>
@@ -202,10 +266,34 @@
   const pantalla = id => {
     for (const s of ['aviso', 'prep', 'votar', 'ver', 'fin']) $(s).hidden = s !== id;
     if (id !== 'votar') parar();
+    if (id !== 'prep') clearInterval(relojFotos);
   };
   const aviso = (t, p, reintento) => { $('avisoT').textContent = t; $('avisoP').textContent = p; $('reintentar').hidden = !reintento; pantalla('aviso'); };
   const guardar = () => lsP.set(P);
-  const color = nombre => COLORES[Math.max(0, P.nombres.indexOf(nombre)) % COLORES.length];
+  const color = nombre => COLORES[Math.max(0, (P ? P.nombres : leerNombres()).indexOf(nombre)) % COLORES.length];
+
+  // ---------- fotos: las suben los celulares; solo esta tele las ve, con la llave ----------
+  const fotos = new Map();  // nombre → {t, foto}
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  // pregunta qué fotos hay y baja solo las nuevas o cambiadas de esos nombres; dice si algo cambió
+  async function traerFotos(nombres) {
+    let marcas;
+    try { marcas = await rpc('quien_fotos', { p_clave: CLAVE }) || {}; } catch { return false; }
+    let cambio = false;
+    for (const n of [...fotos.keys()]) if (!(n in marcas)) { fotos.delete(n); cambio = true; }
+    for (const n of nombres) {
+      if (!(n in marcas) || fotos.get(n)?.t === marcas[n]) continue;
+      try {
+        const f = await rpc('quien_foto', { p_clave: CLAVE, p_nombre: n });
+        if (typeof f === 'string' && (f.startsWith('data:image/jpeg;base64,') || DEMO)) { fotos.set(n, { t: marcas[n], foto: f }); cambio = true; }
+      } catch {}
+    }
+    return cambio;
+  }
+  const cara = nombre => {
+    const f = fotos.get(nombre);
+    return f ? `<img src="${esc(f.foto)}" alt="">` : `<span class="ini" style="--c:${color(nombre)}">${esc([...nombre][0] || '?')}</span>`;
+  };
 
   // ---------- la nube (o la de mentiras en #demo) ----------
   // tope de 10 s por pedido (Safari viejo no trae AbortSignal.timeout)
@@ -219,7 +307,18 @@
     return d;
   }
   const falsa = (() => {
-    let s = { ronda: null }, meta = 0, reloj = null;
+    let s = { ronda: null }, meta = 0, reloj = null, lista = null;
+    const quitadas = new Set();
+    // monitos con gorro de Santa, distintos por nombre (cada cuarto nombre "no subió foto", para ver las iniciales)
+    const monito = nombre => {
+      let h = 7; for (const ch of nombre) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+      const piel = ['#f1c7a3', '#d9a37c', '#b97a52', '#8d5a3b', '#f5d6bd'][h % 5];
+      const pelo = ['#2b1d14', '#5a3a22', '#a0662f', '#e2b35b', '#1d1d1d', '#7a2e1c'][(h >>> 3) % 6];
+      const fondo = ['#7cc8de', '#a5d36c', '#c58ae0', '#f590b5', '#efbf4f', '#45b37e'][(h >>> 6) % 6];
+      const ropa = ['#b8212f', '#1d6a4e', '#2f4f8f', '#e0b04f'][(h >>> 9) % 4];
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${fondo}"/><ellipse cx="50" cy="106" rx="38" ry="26" fill="${ropa}"/><rect x="43" y="74" width="14" height="10" fill="${piel}"/><circle cx="50" cy="58" r="23" fill="${piel}"/><path d="M27 60q-2-22 23-22t23 22q-5-12-23-12t-23 12z" fill="${pelo}"/><circle cx="41.5" cy="59" r="3" fill="#1d2621"/><circle cx="58.5" cy="59" r="3" fill="#1d2621"/><path d="M42 68q8 7 16 0" fill="none" stroke="#1d2621" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="66" r="4.5" fill="#ef5560" opacity=".35"/><circle cx="65" cy="66" r="4.5" fill="#ef5560" opacity=".35"/><path d="M28 42q4-28 34-26q14 2 20 22l-8 2q-6-12-14-12q-20 0-26 14z" fill="#c8202f"/><rect x="24" y="37" width="52" height="11" rx="5.5" fill="#fffcf5"/><circle cx="80" cy="40" r="6.5" fill="#fffcf5"/></svg>`;
+      return 'data:image/svg+xml,' + encodeURIComponent(svg);
+    };
     const repartir = (nombres, n) => {
       const peso = nombres.map(() => Math.random() ** 2.2), tot = peso.reduce((a, b) => a + b, 0), res = {};
       for (let v = 0; v < n; v++) { let x = Math.random() * tot, k = 0; while ((x -= peso[k]) > 0 && k < nombres.length - 1) k++; res[nombres[k]] = (res[nombres[k]] || 0) + 1; }
@@ -228,8 +327,14 @@
     return async (fn, b) => {
       await new Promise(r => setTimeout(r, 150));
       if (fn === 'quien_llave') return true;
+      if (fn === 'quien_publicar') { lista = b.p_nombres; return null; }
+      if (fn === 'quien_fotos') { const r = {}; (lista || []).forEach((n, k) => { if (k % 4 !== 3 && !quitadas.has(n)) r[n] = 1; }); return r; }
+      if (fn === 'quien_foto') return monito(b.p_nombre);
+      if (fn === 'quien_quitar') { quitadas.add(b.p_nombre); return null; }
+      if (fn === 'quien_borrar_fotos') { (lista || []).forEach(n => quitadas.add(n)); return null; }
       if (fn === 'quien_abrir') {
         clearInterval(reloj);
+        lista = b.p_nombres;
         s = { ronda: 'demo-' + Date.now(), num: b.p_num, total: b.p_total, categoria: b.p_categoria, nombres: b.p_nombres, abierta: true, votos: 0, resultado: null };
         meta = Math.max(2, b.p_nombres.length - Math.floor(Math.random() * 3));
         reloj = setInterval(() => { if (s.votos < meta && Math.random() < .55) s.votos++; }, 650);
@@ -250,6 +355,7 @@
     P = lsP.get();
     if (P && !(P.nombres && P.cats && P.hist)) P = null;
     verPrep();
+    publicar(0);
   }
 
   // ---------- preparar ----------
@@ -266,7 +372,52 @@
     if (P) $('seguir').textContent = P.fase === 'fin' ? 'Ver el resumen' : `Seguir · pregunta ${Math.min(P.i + 1, P.cats.length)} de ${P.cats.length}`;
     $('prepError').textContent = '';
     pantalla('prep');
+    pintarCaras(true);
+    clearInterval(relojFotos); relojFotos = setInterval(() => pintarCaras(true), 8000);
   }
+  // la tarjeta de fotos: quién ya subió la suya; tocar una (dos veces) la quita
+  let relojFotos = null, trayendo = false, pintadas = '';
+  async function pintarCaras(traer) {
+    if (traer) { if (trayendo) return; trayendo = true; await traerFotos(leerNombres()); trayendo = false; }
+    if ($('prep').hidden) return;
+    const nombres = leerNombres(), seguro = $('caras').querySelector('.seguro')?.dataset.n;
+    const k = nombres.map(n => n + ':' + (fotos.get(n)?.t ?? '') + ':' + color(n)).join('\n') + '|' + seguro;
+    if (k === pintadas) return;
+    pintadas = k;
+    const con = nombres.filter(n => fotos.has(n)).length;
+    $('cuantasF').textContent = nombres.length ? `${con} de ${nombres.length}` : '';
+    $('caras').innerHTML = nombres.map(n => fotos.has(n)
+      ? `<button type="button" class="cara con${n === seguro ? ' seguro' : ''}" data-n="${esc(n)}" style="--c:${color(n)}" title="Quitar la foto de ${esc(n)}"><span class="circ">${cara(n)}</span><span class="cn">${esc(n)}</span></button>`
+      : `<span class="cara" style="--c:${color(n)}"><span class="circ">${cara(n)}</span><span class="cn">${esc(n)}</span></span>`).join('');
+  }
+  $('caras').addEventListener('click', async e => {
+    const b = e.target.closest('.cara.con'); if (!b) return;
+    if (!b.classList.contains('seguro')) { $('caras').querySelectorAll('.seguro').forEach(x => x.classList.remove('seguro')); b.classList.add('seguro'); return; }
+    b.classList.remove('seguro');
+    try { await rpc('quien_quitar', { p_clave: CLAVE, p_nombre: b.dataset.n }); fotos.delete(b.dataset.n); $('prepError').textContent = ''; }
+    catch { $('prepError').textContent = 'No se pudo quitar la foto. Revisa el internet.'; }
+    pintarCaras(false);
+  });
+  // al terminar la posada: borra todas las fotos (y la lista) de la nube; dos toques
+  for (const id of ['borrarFotos', 'borrarFotosFin']) $(id).onclick = async () => {
+    const b = $(id);
+    if (!b.dataset.seguro) { b.dataset.seguro = '1'; b.dataset.antes = b.textContent; b.textContent = '¿Seguro? Toca otra vez para borrarlas'; return; }
+    delete b.dataset.seguro;
+    try { await rpc('quien_borrar_fotos', { p_clave: CLAVE }); fotos.clear(); b.textContent = 'Listo, ya no hay fotos en la nube'; pintadas = ''; pintarCaras(false); if (!$('fin').hidden) verFin(false); }
+    catch { b.textContent = 'No se pudo borrar. Revisa el internet.'; }
+    setTimeout(() => { b.textContent = b.dataset.antes; }, 4000);
+  };
+  // los celulares necesitan la lista para que cada quien elija su nombre antes de la primera pregunta
+  let relojPub = null;
+  const publicar = (ms = 900) => {
+    clearTimeout(relojPub);
+    relojPub = setTimeout(async () => {
+      const nombres = leerNombres();
+      if (revisar(nombres, ['x'])) return; // todavía incompletos o repetidos
+      try { await rpc('quien_publicar', { p_clave: CLAVE, p_nombres: nombres }); } catch {}
+      pintarCaras(true);
+    }, ms);
+  };
   function contar() {
     const n = leerNombres().length, c = leerCats().length;
     $('cuantosN').textContent = n ? `${n} ${n === 1 ? 'nombre' : 'nombres'}` : '';
@@ -292,7 +443,8 @@
     contar();
     lsPrep.set({ nombres: $('tNombres').value, cats: $('tCats').value, tocadas: tocadas ?? !!lsPrep.get()?.tocadas });
   };
-  $('tNombres').addEventListener('input', () => guardarPrep());
+  $('tNombres').addEventListener('input', () => { guardarPrep(); pintarCaras(false); });
+  $('tNombres').addEventListener('change', () => publicar(0)); // al salir del cuadro: nada de nombres a medio escribir
   $('tCats').addEventListener('input', () => guardarPrep(true));
   $('revolver').onclick = () => { $('tCats').value = revolver(leerCats()).join('\n'); guardarPrep(true); };
   $('ejemplo').onclick = () => { $('tCats').value = PREGUNTAS.join('\n'); guardarPrep(false); };
@@ -419,9 +571,11 @@
   };
 
   // ---------- resultado: las esferas caen y se apilan ----------
-  let animando = null;
+  let animando = null, vista = 'podio', pase = 0; // pase sube en cada vuelta: un podio que llega tarde ya no se pinta
   function verResultado(animar) {
-    clearTimeout(animando);
+    clearTimeout(animando); animando = null;
+    const mi = ++pase;
+    if (animar) vista = 'podio';
     const h = P.hist[P.i], res = h.res || {};
     $('rNum').textContent = `Pregunta ${P.i + 1} de ${P.cats.length}`;
     $('rCat').textContent = h.cat;
@@ -432,6 +586,13 @@
     pantalla('ver');
     const cols = $('cols');
     if (!filas.length) { cols.innerHTML = '<p class="nadie">Nadie votó en esta.</p>'; return terminar(filas, total); }
+    // las fotos del podio se bajan mientras caen las esferas
+    const podio = delPodio(filas), listas = animar || (vista === 'podio' && podio.some(f => !fotos.has(f[0]))) ? traerFotos(podio.map(f => f[0])) : Promise.resolve(false);
+    if (!animar && vista === 'podio') {
+      verPodio(podio, false);
+      listas.then(c => { if (c && mi === pase && !$('ver').hidden) verPodio(podio, false); });
+      return terminar(filas, total, () => null);
+    }
     const vis = filas.slice(0, 10);
     // orden de pantalla: el más votado al centro, los demás a los lados (como árbol)
     const orden = []; vis.forEach((f, k) => k % 2 ? orden.unshift(f) : orden.push(f));
@@ -448,11 +609,40 @@
       c.querySelector('.pila').append(b);
       const num = c.querySelector('.num'); num.textContent = +num.textContent + 1;
     };
-    if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { caidas.forEach(soltar); return terminar(filas, total, col); }
+    if (!animar || matchMedia('(prefers-reduced-motion: reduce)').matches) { caidas.forEach(soltar); terminar(filas, total, col); return animar && alPodio(); }
     let k = 0;
-    const uno = () => { if (k < caidas.length) { soltar(caidas[k++]); animando = setTimeout(uno, k === caidas.length ? 700 : tic); } else terminar(filas, total, col); };
+    const uno = () => { if (k < caidas.length) { soltar(caidas[k++]); animando = setTimeout(uno, k === caidas.length ? 700 : tic); } else { terminar(filas, total, col); alPodio(); } };
     animando = setTimeout(uno, 500);
+    // un respiro con la estrella sobre las columnas y luego el podio (espera las fotos hasta 3 s más)
+    function alPodio() {
+      animando = setTimeout(async () => {
+        await Promise.race([listas, espera(3000)]);
+        animando = null;
+        if (mi === pase && vista === 'podio' && !$('ver').hidden) verPodio(podio, true);
+      }, 1600);
+    }
   }
+  // los del podio: lugar 1, 2 y 3 contando empates (5, 5, 3 → 1.º, 1.º, 3.º); máximo 5 si hay empates
+  const lugar = (filas, n) => 1 + filas.filter(f => f[1] > n).length;
+  const delPodio = filas => filas.filter(([, n]) => lugar(filas, n) <= 3).slice(0, 5).map(([nom, n]) => [nom, n, lugar(filas, n)]);
+  function verPodio(podio, animar) {
+    const cols = $('cols'), n = podio.length;
+    cols.classList.remove('largos');
+    const orden = []; podio.forEach((f, k) => k % 2 ? orden.unshift(f) : orden.push(f)); // 1.º al centro
+    cols.innerHTML = `<div class="podio${animar ? '' : ' quieto'}" style="--n:${n}">` + orden.map(([nom, v, r]) =>
+      `<div class="puesto l${r - 1}" style="--c:${color(nom)}">${r === 1 ? '<svg class="tope" aria-hidden="true"><use href="#estrella"/></svg>' : ''}` +
+      `<div class="esfera"><span class="adentro">${cara(nom)}</span></div><div class="pnom">${esc(nom)}</div><div class="pvot">${v} ${votosT(v)}</div>` +
+      `<div class="caja c${r - 1}"><b>${r}</b></div></div>`).join('') + '</div>';
+    if (animar) { const mi = pase; setTimeout(() => { if (mi === pase && !$('ver').hidden) confeti(); }, 2700); }
+  }
+  function confeti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = document.createElement('div'); c.className = 'confeti'; c.setAttribute('aria-hidden', 'true');
+    const r = Math.random;
+    c.innerHTML = Array.from({ length: 120 }, () => `<i style="left:${r() * 100}vw;--c:${COLORES[r() * COLORES.length | 0]};--x:${(r() - .5) * 30}vw;--r:${(r() * 3 + 1) * (r() < .5 ? -360 : 360)}deg;--t:${2.6 + r() * 1.8}s;--d:${r() * .8}s"></i>`).join('');
+    document.body.append(c); setTimeout(() => c.remove(), 6500);
+  }
+  $('verTodos').onclick = () => { vista = vista === 'podio' ? 'todos' : 'podio'; verResultado(false); };
   function medir(k, max) {
     const cols = $('cols'), alto = cols.clientHeight, ancho = cols.clientWidth;
     const w = Math.min(ancho * .16, (ancho - (k - 1) * ancho * .024) / k);
@@ -465,6 +655,8 @@
   }
   function terminar(filas, total, col) {
     animando = null;
+    $('verTodos').hidden = !filas.length;
+    $('verTodos').textContent = vista === 'podio' ? 'Ver todos los votos' : 'Ver el podio';
     if (filas.length) {
       const max = filas[0][1], ganan = filas.filter(f => f[1] === max).map(f => f[0]);
       for (const nom of ganan) {
@@ -472,22 +664,25 @@
         c.classList.add('ganador');
         c.insertAdjacentHTML('afterbegin', '<svg class="tope" aria-hidden="true"><use href="#estrella"/></svg>');
       }
-      $('gana').innerHTML = (ganan.length === 1 ? `¡${esc(ganan[0])}!` : `¡Empate! ${esc(lista(ganan))}`) +
+      const txt = ganan.length === 1 ? `¡${ganan[0]}!` : `¡Empate! ${lista(ganan)}`;
+      $('gana').classList.toggle('largo', txt.length > 24);
+      $('gana').innerHTML = esc(txt) +
         `<small>${max} de ${total} ${votosT(total)}${ganan.length > 1 ? ' cada quien' : ''}</small>`;
     }
     $('siguiente').hidden = false;
   }
   function siguiente() {
-    clearTimeout(animando);
+    clearTimeout(animando); animando = null; pase++;
     const i = P.i + 1;
     if (i >= P.cats.length) { P.i = i; P.fase = 'fin'; guardar(); return verFin(); }
     abrir(i);
   }
   $('siguiente').onclick = siguiente;
-  addEventListener('resize', () => { if (!$('ver').hidden && P.hist[P.i] && !animando) verResultado(false); });
+  let relojTam = null;
+  addEventListener('resize', () => { clearTimeout(relojTam); relojTam = setTimeout(() => { if (!$('ver').hidden && P.hist[P.i] && !animando) verResultado(false); }, 250); });
 
   // ---------- final ----------
-  function verFin() {
+  function verFin(traer) {
     const jugadas = P.hist.filter(h => h && h.res);
     const ganadores = jugadas.map(h => {
       const f = Object.entries(h.res).filter(([, n]) => n > 0), max = Math.max(0, ...f.map(x => x[1]));
@@ -502,9 +697,10 @@
       if (!h) return '';
       if (!h.res) return `<div class="salto"><p>${esc(h.cat)}</p><b>Saltada</b></div>`;
       const g = ganadores[jugadas.indexOf(h)];
-      return `<div style="--c:${g.length ? color(g[0]) : 'var(--raya)'}"><p>${esc(h.cat)}</p><b>${g.length ? esc(lista(g)) : 'Nadie votó'}</b></div>`;
+      return `<div style="--c:${g.length ? color(g[0]) : 'var(--raya)'}">${g.length ? `<span class="avs">${g.slice(0, 3).map(n => `<span class="av" style="--c:${color(n)}">${cara(n)}</span>`).join('')}</span>` : ''}<p>${esc(h.cat)}</p><b>${g.length ? esc(lista(g)) : 'Nadie votó'}</b></div>`;
     }).join('');
     pantalla('fin');
+    if (traer !== false) traerFotos([...new Set(ganadores.flat())]).then(c => { if (c && !$('fin').hidden) verFin(false); });
   }
   $('otra').onclick = () => { P = null; lsP.del(); verPrep(); };
 

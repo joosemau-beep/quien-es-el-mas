@@ -20,7 +20,8 @@
 <link rel="stylesheet" href="comun.css">
 <style>
 /* VOICE: el control remoto de cada invitado: tocar un nombre y listo; nada que leer.
-   IDEA: cada nombre es una etiqueta de regalo con su esfera del mismo color que en la tele; tu voto queda envuelto en rojo.
+   IDEA: cada nombre es una etiqueta de regalo con su esfera del mismo color que en la tele; tu voto queda envuelto en rojo;
+         tu foto va dentro de una esfera, como la que sale en el podio de la tele.
    LAYOUT: una columna; la pregunta arriba, los nombres en dos columnas y el estado pegado abajo. */
 main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 .red{position:sticky;top:0;z-index:5;margin:0 -18px 10px;padding:8px 18px;background:#5c3d0c;color:#ffe2a6;font-weight:600;font-size:15px;text-align:center}
@@ -33,8 +34,8 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
 @keyframes mece{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 .tuvoto{margin-top:8px!important;background:#ffffff12;border-radius:99px;padding:6px 16px;font-weight:600}
 .tuvoto b{color:var(--oro)}
-#vota .antes{font-size:19px;margin:6px 0 4px}
-#cat{font-size:clamp(28px,8.4vw,38px);line-height:1.08;overflow-wrap:anywhere}
+#vota .antes,#quien .antes{font-size:19px;margin:6px 0 4px}
+#cat,#quien h1{font-size:clamp(28px,8.4vw,38px);line-height:1.08;overflow-wrap:anywhere}
 .instr{margin:10px 0 16px;color:#cfd8d2;font-size:16px}
 .nombres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .nombre{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:10px 12px;border:0;border-radius:14px;text-align:left;font-weight:700;font-size:18px;line-height:1.15;color:var(--tinta);background:var(--papel);box-shadow:0 6px 14px rgb(0 0 0/.28),inset 0 -3px 0 #0000000f;transition:transform .12s,opacity .2s,background .2s}
@@ -47,17 +48,62 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
 .estado{position:sticky;bottom:0;z-index:4;margin:16px -18px 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#08231b00,#08231bf2 30%);text-align:center;font-size:16px;color:#dfe6e1;min-height:58px}
 .estado b{color:#fff}
 .estado small{display:block;color:#9fb0a7;font-size:14px;margin-top:2px}
+/* quién eres y tu foto */
+.yo{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:0 0 12px;padding:5px 6px 5px 5px;border-radius:99px;background:#ffffff14;font-size:15px;font-weight:600;color:#dfe6e1}
+.yo .mini-cara{--t:32px}
+.yo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.yo button,.ligas button,.saltar{background:none;border:0;color:var(--oro);font-weight:700;font-size:15px;padding:6px 8px;border-radius:8px}
+.cara-ini{display:grid;place-items:center;width:100%;height:100%;font-family:Fraunces,Georgia,serif;font-weight:750;color:var(--tinta);background:radial-gradient(circle at 34% 30%,#ffffff90 0 8%,#fff0 30%),var(--c,var(--oro))}
+.mini-cara{width:var(--t);height:var(--t);flex:none;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--oro)}
+.mini-cara img{width:100%;height:100%;object-fit:cover;display:block}
+.mini-cara .cara-ini{font-size:calc(var(--t)*.5)}
+.saltar{display:block;margin:18px auto 0}
+#foto h1{font-size:clamp(30px,8.6vw,38px)}
+.marco{position:relative;display:block;width:min(54vw,210px);aspect-ratio:1;margin:14px 0 4px;cursor:pointer}
+.marco::before{content:'';position:absolute;z-index:1;left:50%;top:-7%;width:22%;height:12%;transform:translateX(-50%);border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#9c7a2e,#f3d98f,#9c7a2e);box-shadow:0 3px 6px rgb(0 0 0/.3)}
+.marco .adentro{position:absolute;inset:0;border-radius:50%;overflow:hidden;box-shadow:0 0 0 6px var(--oro),0 18px 30px rgb(0 0 0/.45)}
+.marco img{width:100%;height:100%;object-fit:cover;display:block}
+.marco .cara-ini{font-size:min(28vw,104px)}
+.marco::after{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,#ffffff55 0 9%,#fff0 26%);pointer-events:none}
+.solo .boton{display:inline-grid;place-items:center;text-decoration:none}
+#foto{gap:10px}
+#foto .botones{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.fotoMsg{min-height:1.5em;font-weight:600}
+.fotoMsg.mal{color:#ffb3b8!important}
+.ligas{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px}
+.aviso-ronda{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -18px 12px;padding:10px 18px;background:var(--oro);color:var(--tinta);font-weight:700}
+.aviso-ronda button{border:0;border-radius:10px;background:var(--tinta);color:#fff;font-weight:700;padding:8px 14px}
 </style>
 </head>
 <body>
 <div class="luces" aria-hidden="true"></div>
 <main>
   <div class="red" id="red" role="status" hidden>Sin conexión, reintentando…</div>
+  <div class="aviso-ronda" id="avisoRonda" hidden><span>¡Ya salió una pregunta!</span><button id="irVotar">Ir a votar</button></div>
+  <div class="yo" id="yo" hidden></div>
 
   <section class="solo pant" id="cargando">
     <span class="bola grande" aria-hidden="true"></span>
     <h1>¿Quién es el más…?</h1>
     <p>Conectando…</p>
+  </section>
+
+  <section class="pant" id="quien" hidden>
+    <p class="antes">Antes de empezar</p>
+    <h1>¿Quién eres?</h1>
+    <p class="instr">Si te votan, tu foto sale en el podio de la tele. Es opcional y tu voto sigue siendo secreto.</p>
+    <div class="nombres" id="quienNombres"></div>
+    <button class="saltar" id="quienSaltar">Ahora no</button>
+  </section>
+
+  <section class="solo pant" id="foto" hidden>
+    <p class="antes" id="fotoHola"></p>
+    <h1>Tu foto para el podio</h1>
+    <label class="marco" for="archivo"><span class="adentro" id="fotoVer"></span></label>
+    <input type="file" id="archivo" accept="image/*" hidden>
+    <p class="fotoMsg" id="fotoMsg" role="status">Una selfie donde se te vea la cara.</p>
+    <div class="botones"><label class="boton" for="archivo" id="fotoElegir">Tomar o elegir foto</label><button class="boton" id="fotoUsar" hidden>Usar esta foto</button></div>
+    <div class="ligas"><button id="fotoOtro"></button><button id="fotoQuitar" hidden>Quitar mi foto</button><button id="fotoSaltar">Ahora no</button></div>
   </section>
 
   <section class="solo pant" id="espera" hidden>
@@ -87,7 +133,7 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
 <script>
 {
   const NUBE = 'https://zyuwghznifofdkaiozfb.supabase.co/rest/v1/rpc/';
-  const LLAVE = 'sb_publishable_b48BypnxEtWiDy6_AoQ0cg_8uGHNd2H'; // pública; solo deja ver la pregunta y votar
+  const LLAVE = 'sb_publishable_b48BypnxEtWiDy6_AoQ0cg_8uGHNd2H'; // pública; solo deja ver la pregunta, votar y subir tu foto
   const COLORES = ['#ef5560', '#efbf4f', '#45b37e', '#f3efe4', '#ef8a3c', '#7cc8de', '#c58ae0', '#f590b5', '#a5d36c', '#e9b98a'];
   const SONDEO = 1500;
   const DEMO = location.hash === '#demo';
@@ -98,38 +144,43 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
     get: () => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
     set: v => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   });
-  const lsVoto = guarda('quien.voto' + (DEMO ? '.demo' : ''));
+  const sufijo = DEMO ? '.demo' : '';
+  const lsVoto = guarda('quien.voto' + sufijo), lsYo = guarda('quien.yo' + sufijo), lsSaltado = guarda('quien.saltado' + sufijo);
 
-  // un token al azar por celular: deja cambiar tu voto sin que nadie sepa quién eres
-  const TOKEN = (() => {
-    let t; try { t = localStorage.getItem('quien.token'); } catch {}
+  // dos tokens al azar por celular, sin relación entre sí:
+  // uno para votar (así cambias tu voto sin que nadie sepa quién eres) y otro para tu foto (solo tú la cambias)
+  const token = k => {
+    let t; try { t = localStorage.getItem(k); } catch {}
     if (!t || t.length < 16) {
       t = crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-      try { localStorage.setItem('quien.token', t); } catch {}
+      try { localStorage.setItem(k, t); } catch {}
     }
     return t;
-  })();
+  };
+  const TOKEN = token('quien.token'), DUENO = token('quien.dueno');
 
   // tope de 10 s por pedido (Safari viejo no trae AbortSignal.timeout)
   const limite = ms => { if (AbortSignal.timeout) return AbortSignal.timeout(ms); const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
-  async function rpc(fn, body = {}) {
+  async function rpc(fn, body = {}, ms = 10000) {
     if (DEMO) return falsa(fn, body);
-    const r = await fetch(NUBE + fn, { method: 'POST', headers: { apikey: LLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: limite(10000) });
+    const r = await fetch(NUBE + fn, { method: 'POST', headers: { apikey: LLAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: limite(ms) });
     const t = await r.text(); let d = null;
     try { d = t ? JSON.parse(t) : null; } catch {}
     if (!r.ok) { const e = new Error((d && d.message) || 'red'); e.status = r.status; throw e; }
     return d;
   }
-  // #demo: una ronda de mentiras que se cierra sola unos segundos después de votar
+  // #demo: primero "¿Quién eres?" y unos segundos después una ronda de mentiras que se cierra sola al votar
   const falsa = (() => {
     const N = ['Ana', 'Beto', 'Caro', 'Dani', 'Emi', 'Fer', 'Gaby', 'Hugo', 'Iván', 'Juli'];
-    const C = ['¿Quién es el más impuntual?', '¿Quién es el más probable que se acabe los tamales?', '¿Quién es el que dice «ya me voy» y se queda dos horas más?'];
+    const C = ['El tazo dorado', 'El más fit', 'El que va a embarazar primero'];
     let k = 0, reloj = null;
-    const nueva = () => ({ ronda: 'demo-' + k, num: k % 3 + 1, total: 3, categoria: C[k % 3], nombres: N, abierta: true, votos: 3 + (k % 4), resultado: null });
-    let s = nueva();
+    const nueva = () => ({ ronda: 'demo-' + k, num: k % 3 + 1, total: 3, categoria: C[k % 3], nombres: N, lista: N, abierta: true, votos: 3 + (k % 4), resultado: null });
+    let s = { ronda: null, lista: N };
+    setTimeout(() => { s = nueva(); }, 9000);
     return async (fn, b) => {
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, fn === 'quien_subir' ? 700 : 120));
       if (fn === 'quien_ver') return { ...s };
+      if (fn === 'quien_subir' || fn === 'quien_soltar') return null;
       if (fn === 'quien_votar') {
         if (!s.abierta || b.p_ronda !== s.ronda) { const e = new Error('cerrada'); e.status = 400; throw e; }
         s.votos++; clearTimeout(reloj);
@@ -142,11 +193,27 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
   let ultimo = null;           // lo último que dijo la nube
   let pintada = '';            // qué ronda y nombres están dibujados
   let fallas = 0, pidiendo = false, problema = '';
+  let registro = null;         // null | 'quien' | 'foto': el celular está eligiendo quién es o su foto
+  let pedido = false;          // lo abrió la persona (y no el juego): no se lo quitamos al salir una pregunta
+  let yo = lsYo.get();         // {nombre, foto (data URL) | null}
   const mio = () => { const v = lsVoto.get(); return v && ultimo && v.ronda === ultimo.ronda ? v.nombre : null; };
-  const pantalla = id => { for (const s of ['cargando', 'espera', 'vota', 'cerrada']) $(s).hidden = s !== id; };
+  const pantalla = id => { for (const s of ['cargando', 'quien', 'foto', 'espera', 'vota', 'cerrada']) $(s).hidden = s !== id; };
+  const lista = d => d && (d.lista || (d.ronda ? d.nombres : null));
+  const colorDe = (nombre, l) => COLORES[Math.max(0, (l || []).indexOf(nombre)) % COLORES.length];
+  const cara = (nombre, url, l) => url ? `<img src="${esc(url)}" alt="">` : `<span class="cara-ini" style="--c:${colorDe(nombre, l)}">${esc([...nombre][0] || '?')}</span>`;
 
   function pintar(d) {
     const antes = ultimo; ultimo = d;
+    const l = lista(d);
+    // si su nombre ya no está en la lista, se olvida (puede volver a elegir)
+    if (yo && l && !l.includes(yo.nombre)) { yo = null; lsYo.set(null); if (registro === 'foto') registro = 'quien'; }
+    const abierta = !!(d && d.ronda && d.abierta);
+    // solo pregunta solito antes de que empiece el juego; ya empezado, queda la barrita de arriba
+    if (!registro && !yo && !lsSaltado.get() && l && !d.ronda) { registro = 'quien'; pedido = false; }
+    if (registro === 'quien' && !pedido && abierta) registro = null; // ni lo tocó: primero a votar
+    $('avisoRonda').hidden = !(registro && abierta);
+    if (registro) { pintarYo(null); return registro === 'quien' ? verQuien(l) : pantalla('foto'); }
+    pintarYo(l);
     if (!d || !d.ronda) return pantalla('espera');
     if (!d.abierta) {
       $('cNum').textContent = `Pregunta ${d.num} de ${d.total}`;
@@ -180,6 +247,103 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
     $('estado').innerHTML = (m ? `Votaste por <b>${esc(m)}</b>. Puedes cambiarlo mientras siga abierta.` : 'Toca un nombre para votar.') +
       `<small>${n} ${n === 1 ? 'voto' : 'votos'} hasta ahora</small>`;
   }
+  // la barrita de arriba: quién eres y tu foto (o la invitación a subirla)
+  function pintarYo(l) {
+    const b = $('yo');
+    if (!l) { b.hidden = true; return; }
+    b.hidden = false;
+    b.innerHTML = yo
+      ? `<span class="mini-cara" style="--t:32px">${cara(yo.nombre, yo.foto, l)}</span><span>Eres <b>${esc(yo.nombre)}</b>${yo.foto ? '' : ' · sin foto'}</span><button type="button" data-yo>${yo.foto ? 'Cambiar foto' : 'Subir foto'}</button>`
+      : `<span>¿Quieres salir en el podio?</span><button type="button" data-yo>Sube tu foto</button>`;
+  }
+  $('yo').addEventListener('click', e => { if (e.target.closest('[data-yo]')) { registro = yo ? 'foto' : 'quien'; pedido = true; if (yo) prepararFoto(); pintar(ultimo); } });
+  $('irVotar').onclick = () => { registro = null; pintar(ultimo); };
+
+  // ---------- ¿Quién eres? ----------
+  function verQuien(l) {
+    const k = (l || []).join('\n');
+    if ($('quienNombres').dataset.k !== k) {
+      $('quienNombres').dataset.k = k;
+      $('quienNombres').innerHTML = (l || []).map((n, i) =>
+        `<button class="nombre" type="button" data-i="${i}"><span class="bola" style="--c:${COLORES[i % COLORES.length]}" aria-hidden="true"></span><span>${esc(n)}</span></button>`).join('');
+    }
+    pantalla('quien');
+  }
+  $('quienNombres').addEventListener('click', e => {
+    const b = e.target.closest('.nombre'), l = lista(ultimo); if (!b || !l) return;
+    const nombre = l[+b.dataset.i];
+    if (!yo || yo.nombre !== nombre) {
+      if (yo) soltando = rpc('quien_soltar', { p_dueno: DUENO }).catch(() => {}); // cambió de nombre: su foto anterior ya no es de nadie
+      yo = { nombre, foto: null }; lsYo.set(yo);
+    }
+    registro = 'foto'; prepararFoto(); pintar(ultimo);
+  });
+  $('quienSaltar').onclick = () => { lsSaltado.set(true); registro = null; pintar(ultimo); };
+
+  // ---------- tu foto ----------
+  let pendiente = null; // la foto ya recortada que todavía no se sube
+  let soltando = null;  // quitar la foto del nombre anterior: subir la nueva espera a que termine
+  function prepararFoto(msg) {
+    pendiente = null;
+    $('fotoHola').textContent = `Hola, ${yo.nombre}`;
+    $('fotoOtro').textContent = `No soy ${yo.nombre}`;
+    $('fotoVer').innerHTML = cara(yo.nombre, yo.foto, lista(ultimo));
+    $('fotoElegir').textContent = yo.foto ? 'Tomar o elegir otra' : 'Tomar o elegir foto';
+    $('fotoElegir').classList.remove('suave'); $('fotoUsar').hidden = true;
+    $('fotoQuitar').hidden = !yo.foto;
+    mensaje(msg || (yo.foto ? 'Esta es tu foto para el podio.' : 'Una selfie donde se te vea la cara.'));
+  }
+  const mensaje = (t, mal) => { $('fotoMsg').textContent = t; $('fotoMsg').classList.toggle('mal', !!mal); };
+  // recorta cuadrada (un poco hacia arriba, donde suele estar la cara) y la comprime a JPEG chiquito
+  async function recortar(archivo) {
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const w = img.naturalWidth, h = img.naturalHeight, lado = Math.min(w, h), L = 360;
+      const c = document.createElement('canvas'); c.width = c.height = L;
+      c.getContext('2d').drawImage(img, (w - lado) / 2, (h - lado) * .3, lado, lado, 0, 0, L, L);
+      for (const q of [.82, .7, .58, .45]) { const d = c.toDataURL('image/jpeg', q); if (d.startsWith('data:image/jpeg') && d.length <= 140000) return d; }
+      throw new Error('grande');
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $('archivo').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    mensaje('Preparando tu foto…');
+    try {
+      pendiente = await recortar(f);
+      $('fotoVer').innerHTML = `<img src="${pendiente}" alt="Tu foto">`;
+      $('fotoElegir').textContent = 'Otra'; $('fotoElegir').classList.add('suave'); $('fotoUsar').hidden = false;
+      mensaje('¿Así te gusta?');
+    } catch { pendiente = null; mensaje('No se pudo leer esa foto. Prueba con otra.', true); }
+  });
+  // mientras sube o quita, no se puede cambiar de nombre ni salir (si no, la foto quedaría con el nombre equivocado)
+  const quieto = si => { for (const id of ['fotoUsar', 'fotoQuitar', 'fotoOtro', 'fotoSaltar']) $(id).disabled = si; $('archivo').disabled = si; };
+  $('fotoUsar').onclick = async () => {
+    const n = yo && yo.nombre, f = pendiente;
+    if (!n || !f || $('fotoUsar').disabled) return;
+    quieto(true); mensaje('Subiendo…');
+    try {
+      await soltando;
+      await rpc('quien_subir', { p_nombre: n, p_dueno: DUENO, p_foto: f }, 20000);
+      yo = { nombre: n, foto: f }; lsYo.set(yo); lsSaltado.set(null);
+      prepararFoto('¡Listo! Si te votan, sales en el podio.');
+      setTimeout(() => { if (registro === 'foto') { registro = null; pintar(ultimo); } }, 1600);
+    } catch (e) {
+      if (e.message === 'ocupado') mensaje(`${n} ya tiene foto desde otro celular. Si de verdad eres tú, pídele a quien organiza que la quite.`, true);
+      else if (e.message === 'nombre') { yo = null; lsYo.set(null); registro = 'quien'; pintar(ultimo); }
+      else mensaje('No se pudo subir. Revisa el internet y vuelve a intentar.', true);
+    } finally { quieto(false); }
+  };
+  $('fotoQuitar').onclick = async () => {
+    const n = yo && yo.nombre; if (!n) return;
+    quieto(true);
+    try { await rpc('quien_soltar', { p_dueno: DUENO }); yo = { nombre: n, foto: null }; lsYo.set(yo); prepararFoto('Listo, quitamos tu foto.'); }
+    catch { mensaje('No se pudo quitar. Revisa el internet.', true); }
+    finally { quieto(false); }
+  };
+  $('fotoOtro').onclick = () => { registro = 'quien'; pedido = true; pintar(ultimo); };
+  $('fotoSaltar').onclick = () => { if (!yo || !yo.foto) lsSaltado.set(true); registro = null; pintar(ultimo); };
 
   async function refrescar() {
     if (document.hidden || pidiendo) return;
@@ -217,7 +381,7 @@ main{position:relative;z-index:1;max-width:540px;margin:0 auto;padding:18px 18px
       }
     }
     enviando = false;
-    if (ultimo && ultimo.abierta) marcar();
+    if (ultimo && ultimo.abierta && !registro) marcar();
     refrescar();
   }
 
